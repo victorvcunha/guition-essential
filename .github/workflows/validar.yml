@@ -1,0 +1,41 @@
+name: Validar e compilar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar ESPHome
+        run: pip install "esphome==2026.11.3"
+
+      - name: O YAML gerado está atualizado?
+        run: |
+          python gerar_painel.py
+          git diff --exit-code painel-quarto-principal.yaml || {
+            echo "::error::painel-quarto-principal.yaml não bate com o gerar_painel.py — rode o gerador e faça commit"; exit 1; }
+
+      - name: Secrets de teste
+        run: cp secrets.example.yaml secrets.yaml
+
+      - name: Validar configuração
+        run: esphome config painel-quarto-principal.yaml > /dev/null
+
+      - name: Cache do PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('painel-quarto-principal.yaml') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: Compilar
+        run: esphome compile painel-quarto-principal.yaml
