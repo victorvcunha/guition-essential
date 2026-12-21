@@ -1,0 +1,2174 @@
+# Gerado por gerar_blueprint.py: não edite à mão.
+blueprint:
+  name: Guition Essential
+  author: victorvcunha
+  description: >-
+    Formulário do painel Guition Essential (ESP32-4848S040C_I). Ao salvar a automação, o painel é gerado de novo em YAML
+    para o ESPHome Device Builder, onde você instala com "Install". Também dá para gerar à mão, em "Executar ações".
+    A mesma automação executa as ações personalizadas dos botões quando o painel avisa que foram tocados.
+    É preciso ter o shell_command `guition_essential_gerar` no configuration.yaml (veja o README do projeto).
+  homeassistant:
+    min_version: 2024.10.0
+  domain: automation
+  source_url: https://github.com/victorvcunha/guition-essential/blob/main/blueprints/guition_essential.yaml
+  input:
+    painel:
+      name: Painel
+      icon: mdi:tablet-dashboard
+      input:
+        titulo:
+          name: Título do Resumo
+          default: Resumo
+          selector:
+            text:
+        arquivo:
+          name: Arquivo da interface
+          description: >-
+            Onde a interface gerada é gravada (páginas, sensores e scripts das entidades abaixo). O arquivo do dispositivo
+            no Device Builder a inclui em packages (interface: !include guition-essential/....yaml). Um arquivo por painel.
+          default: /config/esphome/guition-essential/interruptor-1-quarto-principal.yaml
+          selector:
+            text:
+    pagina_1:
+      name: Página de botões 1
+      icon: mdi:numeric-1-box-outline
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      collapsed: true
+      input:
+        p1_b1_entidade:
+          name: "Botão 1: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b1_nome:
+          name: "Botão 1: nome"
+          default: ""
+          selector:
+            text:
+        p1_b1_area:
+          name: "Botão 1: área"
+          default: ""
+          selector:
+            text:
+        p1_b1_icone:
+          name: "Botão 1: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b1_acao:
+          name: "Botão 1: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b2_entidade:
+          name: "Botão 2: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b2_nome:
+          name: "Botão 2: nome"
+          default: ""
+          selector:
+            text:
+        p1_b2_area:
+          name: "Botão 2: área"
+          default: ""
+          selector:
+            text:
+        p1_b2_icone:
+          name: "Botão 2: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b2_acao:
+          name: "Botão 2: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b3_entidade:
+          name: "Botão 3: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b3_nome:
+          name: "Botão 3: nome"
+          default: ""
+          selector:
+            text:
+        p1_b3_area:
+          name: "Botão 3: área"
+          default: ""
+          selector:
+            text:
+        p1_b3_icone:
+          name: "Botão 3: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b3_acao:
+          name: "Botão 3: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b4_entidade:
+          name: "Botão 4: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b4_nome:
+          name: "Botão 4: nome"
+          default: ""
+          selector:
+            text:
+        p1_b4_area:
+          name: "Botão 4: área"
+          default: ""
+          selector:
+            text:
+        p1_b4_icone:
+          name: "Botão 4: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b4_acao:
+          name: "Botão 4: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b5_entidade:
+          name: "Botão 5: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b5_nome:
+          name: "Botão 5: nome"
+          default: ""
+          selector:
+            text:
+        p1_b5_area:
+          name: "Botão 5: área"
+          default: ""
+          selector:
+            text:
+        p1_b5_icone:
+          name: "Botão 5: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b5_acao:
+          name: "Botão 5: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b6_entidade:
+          name: "Botão 6: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b6_nome:
+          name: "Botão 6: nome"
+          default: ""
+          selector:
+            text:
+        p1_b6_area:
+          name: "Botão 6: área"
+          default: ""
+          selector:
+            text:
+        p1_b6_icone:
+          name: "Botão 6: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b6_acao:
+          name: "Botão 6: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b7_entidade:
+          name: "Botão 7: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b7_nome:
+          name: "Botão 7: nome"
+          default: ""
+          selector:
+            text:
+        p1_b7_area:
+          name: "Botão 7: área"
+          default: ""
+          selector:
+            text:
+        p1_b7_icone:
+          name: "Botão 7: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b7_acao:
+          name: "Botão 7: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b8_entidade:
+          name: "Botão 8: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b8_nome:
+          name: "Botão 8: nome"
+          default: ""
+          selector:
+            text:
+        p1_b8_area:
+          name: "Botão 8: área"
+          default: ""
+          selector:
+            text:
+        p1_b8_icone:
+          name: "Botão 8: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b8_acao:
+          name: "Botão 8: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b9_entidade:
+          name: "Botão 9: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b9_nome:
+          name: "Botão 9: nome"
+          default: ""
+          selector:
+            text:
+        p1_b9_area:
+          name: "Botão 9: área"
+          default: ""
+          selector:
+            text:
+        p1_b9_icone:
+          name: "Botão 9: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b9_acao:
+          name: "Botão 9: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b10_entidade:
+          name: "Botão 10: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b10_nome:
+          name: "Botão 10: nome"
+          default: ""
+          selector:
+            text:
+        p1_b10_area:
+          name: "Botão 10: área"
+          default: ""
+          selector:
+            text:
+        p1_b10_icone:
+          name: "Botão 10: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b10_acao:
+          name: "Botão 10: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b11_entidade:
+          name: "Botão 11: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b11_nome:
+          name: "Botão 11: nome"
+          default: ""
+          selector:
+            text:
+        p1_b11_area:
+          name: "Botão 11: área"
+          default: ""
+          selector:
+            text:
+        p1_b11_icone:
+          name: "Botão 11: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b11_acao:
+          name: "Botão 11: ação personalizada"
+          default: []
+          selector:
+            action:
+        p1_b12_entidade:
+          name: "Botão 12: entidade"
+          default: ""
+          selector:
+            entity:
+        p1_b12_nome:
+          name: "Botão 12: nome"
+          default: ""
+          selector:
+            text:
+        p1_b12_area:
+          name: "Botão 12: área"
+          default: ""
+          selector:
+            text:
+        p1_b12_icone:
+          name: "Botão 12: ícone"
+          default: ""
+          selector:
+            icon:
+        p1_b12_acao:
+          name: "Botão 12: ação personalizada"
+          default: []
+          selector:
+            action:
+    pagina_2:
+      name: Página de botões 2
+      icon: mdi:numeric-2-box-outline
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      collapsed: true
+      input:
+        p2_b1_entidade:
+          name: "Botão 1: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b1_nome:
+          name: "Botão 1: nome"
+          default: ""
+          selector:
+            text:
+        p2_b1_area:
+          name: "Botão 1: área"
+          default: ""
+          selector:
+            text:
+        p2_b1_icone:
+          name: "Botão 1: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b1_acao:
+          name: "Botão 1: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b2_entidade:
+          name: "Botão 2: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b2_nome:
+          name: "Botão 2: nome"
+          default: ""
+          selector:
+            text:
+        p2_b2_area:
+          name: "Botão 2: área"
+          default: ""
+          selector:
+            text:
+        p2_b2_icone:
+          name: "Botão 2: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b2_acao:
+          name: "Botão 2: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b3_entidade:
+          name: "Botão 3: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b3_nome:
+          name: "Botão 3: nome"
+          default: ""
+          selector:
+            text:
+        p2_b3_area:
+          name: "Botão 3: área"
+          default: ""
+          selector:
+            text:
+        p2_b3_icone:
+          name: "Botão 3: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b3_acao:
+          name: "Botão 3: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b4_entidade:
+          name: "Botão 4: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b4_nome:
+          name: "Botão 4: nome"
+          default: ""
+          selector:
+            text:
+        p2_b4_area:
+          name: "Botão 4: área"
+          default: ""
+          selector:
+            text:
+        p2_b4_icone:
+          name: "Botão 4: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b4_acao:
+          name: "Botão 4: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b5_entidade:
+          name: "Botão 5: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b5_nome:
+          name: "Botão 5: nome"
+          default: ""
+          selector:
+            text:
+        p2_b5_area:
+          name: "Botão 5: área"
+          default: ""
+          selector:
+            text:
+        p2_b5_icone:
+          name: "Botão 5: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b5_acao:
+          name: "Botão 5: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b6_entidade:
+          name: "Botão 6: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b6_nome:
+          name: "Botão 6: nome"
+          default: ""
+          selector:
+            text:
+        p2_b6_area:
+          name: "Botão 6: área"
+          default: ""
+          selector:
+            text:
+        p2_b6_icone:
+          name: "Botão 6: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b6_acao:
+          name: "Botão 6: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b7_entidade:
+          name: "Botão 7: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b7_nome:
+          name: "Botão 7: nome"
+          default: ""
+          selector:
+            text:
+        p2_b7_area:
+          name: "Botão 7: área"
+          default: ""
+          selector:
+            text:
+        p2_b7_icone:
+          name: "Botão 7: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b7_acao:
+          name: "Botão 7: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b8_entidade:
+          name: "Botão 8: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b8_nome:
+          name: "Botão 8: nome"
+          default: ""
+          selector:
+            text:
+        p2_b8_area:
+          name: "Botão 8: área"
+          default: ""
+          selector:
+            text:
+        p2_b8_icone:
+          name: "Botão 8: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b8_acao:
+          name: "Botão 8: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b9_entidade:
+          name: "Botão 9: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b9_nome:
+          name: "Botão 9: nome"
+          default: ""
+          selector:
+            text:
+        p2_b9_area:
+          name: "Botão 9: área"
+          default: ""
+          selector:
+            text:
+        p2_b9_icone:
+          name: "Botão 9: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b9_acao:
+          name: "Botão 9: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b10_entidade:
+          name: "Botão 10: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b10_nome:
+          name: "Botão 10: nome"
+          default: ""
+          selector:
+            text:
+        p2_b10_area:
+          name: "Botão 10: área"
+          default: ""
+          selector:
+            text:
+        p2_b10_icone:
+          name: "Botão 10: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b10_acao:
+          name: "Botão 10: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b11_entidade:
+          name: "Botão 11: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b11_nome:
+          name: "Botão 11: nome"
+          default: ""
+          selector:
+            text:
+        p2_b11_area:
+          name: "Botão 11: área"
+          default: ""
+          selector:
+            text:
+        p2_b11_icone:
+          name: "Botão 11: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b11_acao:
+          name: "Botão 11: ação personalizada"
+          default: []
+          selector:
+            action:
+        p2_b12_entidade:
+          name: "Botão 12: entidade"
+          default: ""
+          selector:
+            entity:
+        p2_b12_nome:
+          name: "Botão 12: nome"
+          default: ""
+          selector:
+            text:
+        p2_b12_area:
+          name: "Botão 12: área"
+          default: ""
+          selector:
+            text:
+        p2_b12_icone:
+          name: "Botão 12: ícone"
+          default: ""
+          selector:
+            icon:
+        p2_b12_acao:
+          name: "Botão 12: ação personalizada"
+          default: []
+          selector:
+            action:
+    pagina_3:
+      name: Página de botões 3
+      icon: mdi:numeric-3-box-outline
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      collapsed: true
+      input:
+        p3_b1_entidade:
+          name: "Botão 1: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b1_nome:
+          name: "Botão 1: nome"
+          default: ""
+          selector:
+            text:
+        p3_b1_area:
+          name: "Botão 1: área"
+          default: ""
+          selector:
+            text:
+        p3_b1_icone:
+          name: "Botão 1: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b1_acao:
+          name: "Botão 1: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b2_entidade:
+          name: "Botão 2: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b2_nome:
+          name: "Botão 2: nome"
+          default: ""
+          selector:
+            text:
+        p3_b2_area:
+          name: "Botão 2: área"
+          default: ""
+          selector:
+            text:
+        p3_b2_icone:
+          name: "Botão 2: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b2_acao:
+          name: "Botão 2: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b3_entidade:
+          name: "Botão 3: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b3_nome:
+          name: "Botão 3: nome"
+          default: ""
+          selector:
+            text:
+        p3_b3_area:
+          name: "Botão 3: área"
+          default: ""
+          selector:
+            text:
+        p3_b3_icone:
+          name: "Botão 3: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b3_acao:
+          name: "Botão 3: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b4_entidade:
+          name: "Botão 4: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b4_nome:
+          name: "Botão 4: nome"
+          default: ""
+          selector:
+            text:
+        p3_b4_area:
+          name: "Botão 4: área"
+          default: ""
+          selector:
+            text:
+        p3_b4_icone:
+          name: "Botão 4: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b4_acao:
+          name: "Botão 4: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b5_entidade:
+          name: "Botão 5: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b5_nome:
+          name: "Botão 5: nome"
+          default: ""
+          selector:
+            text:
+        p3_b5_area:
+          name: "Botão 5: área"
+          default: ""
+          selector:
+            text:
+        p3_b5_icone:
+          name: "Botão 5: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b5_acao:
+          name: "Botão 5: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b6_entidade:
+          name: "Botão 6: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b6_nome:
+          name: "Botão 6: nome"
+          default: ""
+          selector:
+            text:
+        p3_b6_area:
+          name: "Botão 6: área"
+          default: ""
+          selector:
+            text:
+        p3_b6_icone:
+          name: "Botão 6: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b6_acao:
+          name: "Botão 6: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b7_entidade:
+          name: "Botão 7: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b7_nome:
+          name: "Botão 7: nome"
+          default: ""
+          selector:
+            text:
+        p3_b7_area:
+          name: "Botão 7: área"
+          default: ""
+          selector:
+            text:
+        p3_b7_icone:
+          name: "Botão 7: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b7_acao:
+          name: "Botão 7: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b8_entidade:
+          name: "Botão 8: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b8_nome:
+          name: "Botão 8: nome"
+          default: ""
+          selector:
+            text:
+        p3_b8_area:
+          name: "Botão 8: área"
+          default: ""
+          selector:
+            text:
+        p3_b8_icone:
+          name: "Botão 8: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b8_acao:
+          name: "Botão 8: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b9_entidade:
+          name: "Botão 9: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b9_nome:
+          name: "Botão 9: nome"
+          default: ""
+          selector:
+            text:
+        p3_b9_area:
+          name: "Botão 9: área"
+          default: ""
+          selector:
+            text:
+        p3_b9_icone:
+          name: "Botão 9: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b9_acao:
+          name: "Botão 9: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b10_entidade:
+          name: "Botão 10: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b10_nome:
+          name: "Botão 10: nome"
+          default: ""
+          selector:
+            text:
+        p3_b10_area:
+          name: "Botão 10: área"
+          default: ""
+          selector:
+            text:
+        p3_b10_icone:
+          name: "Botão 10: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b10_acao:
+          name: "Botão 10: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b11_entidade:
+          name: "Botão 11: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b11_nome:
+          name: "Botão 11: nome"
+          default: ""
+          selector:
+            text:
+        p3_b11_area:
+          name: "Botão 11: área"
+          default: ""
+          selector:
+            text:
+        p3_b11_icone:
+          name: "Botão 11: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b11_acao:
+          name: "Botão 11: ação personalizada"
+          default: []
+          selector:
+            action:
+        p3_b12_entidade:
+          name: "Botão 12: entidade"
+          default: ""
+          selector:
+            entity:
+        p3_b12_nome:
+          name: "Botão 12: nome"
+          default: ""
+          selector:
+            text:
+        p3_b12_area:
+          name: "Botão 12: área"
+          default: ""
+          selector:
+            text:
+        p3_b12_icone:
+          name: "Botão 12: ícone"
+          default: ""
+          selector:
+            icon:
+        p3_b12_acao:
+          name: "Botão 12: ação personalizada"
+          default: []
+          selector:
+            action:
+    pagina_4:
+      name: Página de botões 4
+      icon: mdi:numeric-4-box-outline
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      collapsed: true
+      input:
+        p4_b1_entidade:
+          name: "Botão 1: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b1_nome:
+          name: "Botão 1: nome"
+          default: ""
+          selector:
+            text:
+        p4_b1_area:
+          name: "Botão 1: área"
+          default: ""
+          selector:
+            text:
+        p4_b1_icone:
+          name: "Botão 1: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b1_acao:
+          name: "Botão 1: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b2_entidade:
+          name: "Botão 2: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b2_nome:
+          name: "Botão 2: nome"
+          default: ""
+          selector:
+            text:
+        p4_b2_area:
+          name: "Botão 2: área"
+          default: ""
+          selector:
+            text:
+        p4_b2_icone:
+          name: "Botão 2: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b2_acao:
+          name: "Botão 2: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b3_entidade:
+          name: "Botão 3: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b3_nome:
+          name: "Botão 3: nome"
+          default: ""
+          selector:
+            text:
+        p4_b3_area:
+          name: "Botão 3: área"
+          default: ""
+          selector:
+            text:
+        p4_b3_icone:
+          name: "Botão 3: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b3_acao:
+          name: "Botão 3: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b4_entidade:
+          name: "Botão 4: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b4_nome:
+          name: "Botão 4: nome"
+          default: ""
+          selector:
+            text:
+        p4_b4_area:
+          name: "Botão 4: área"
+          default: ""
+          selector:
+            text:
+        p4_b4_icone:
+          name: "Botão 4: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b4_acao:
+          name: "Botão 4: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b5_entidade:
+          name: "Botão 5: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b5_nome:
+          name: "Botão 5: nome"
+          default: ""
+          selector:
+            text:
+        p4_b5_area:
+          name: "Botão 5: área"
+          default: ""
+          selector:
+            text:
+        p4_b5_icone:
+          name: "Botão 5: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b5_acao:
+          name: "Botão 5: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b6_entidade:
+          name: "Botão 6: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b6_nome:
+          name: "Botão 6: nome"
+          default: ""
+          selector:
+            text:
+        p4_b6_area:
+          name: "Botão 6: área"
+          default: ""
+          selector:
+            text:
+        p4_b6_icone:
+          name: "Botão 6: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b6_acao:
+          name: "Botão 6: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b7_entidade:
+          name: "Botão 7: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b7_nome:
+          name: "Botão 7: nome"
+          default: ""
+          selector:
+            text:
+        p4_b7_area:
+          name: "Botão 7: área"
+          default: ""
+          selector:
+            text:
+        p4_b7_icone:
+          name: "Botão 7: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b7_acao:
+          name: "Botão 7: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b8_entidade:
+          name: "Botão 8: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b8_nome:
+          name: "Botão 8: nome"
+          default: ""
+          selector:
+            text:
+        p4_b8_area:
+          name: "Botão 8: área"
+          default: ""
+          selector:
+            text:
+        p4_b8_icone:
+          name: "Botão 8: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b8_acao:
+          name: "Botão 8: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b9_entidade:
+          name: "Botão 9: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b9_nome:
+          name: "Botão 9: nome"
+          default: ""
+          selector:
+            text:
+        p4_b9_area:
+          name: "Botão 9: área"
+          default: ""
+          selector:
+            text:
+        p4_b9_icone:
+          name: "Botão 9: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b9_acao:
+          name: "Botão 9: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b10_entidade:
+          name: "Botão 10: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b10_nome:
+          name: "Botão 10: nome"
+          default: ""
+          selector:
+            text:
+        p4_b10_area:
+          name: "Botão 10: área"
+          default: ""
+          selector:
+            text:
+        p4_b10_icone:
+          name: "Botão 10: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b10_acao:
+          name: "Botão 10: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b11_entidade:
+          name: "Botão 11: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b11_nome:
+          name: "Botão 11: nome"
+          default: ""
+          selector:
+            text:
+        p4_b11_area:
+          name: "Botão 11: área"
+          default: ""
+          selector:
+            text:
+        p4_b11_icone:
+          name: "Botão 11: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b11_acao:
+          name: "Botão 11: ação personalizada"
+          default: []
+          selector:
+            action:
+        p4_b12_entidade:
+          name: "Botão 12: entidade"
+          default: ""
+          selector:
+            entity:
+        p4_b12_nome:
+          name: "Botão 12: nome"
+          default: ""
+          selector:
+            text:
+        p4_b12_area:
+          name: "Botão 12: área"
+          default: ""
+          selector:
+            text:
+        p4_b12_icone:
+          name: "Botão 12: ícone"
+          default: ""
+          selector:
+            icon:
+        p4_b12_acao:
+          name: "Botão 12: ação personalizada"
+          default: []
+          selector:
+            action:
+    resumo:
+      name: Resumo
+      icon: mdi:view-grid-outline
+      description: >-
+        Grade de 3×3: os cards 1 a 3 são a primeira linha. Cada card mostra o estado da entidade em português; uma
+        entidade weather mostra a condição do tempo com o ícone e a temperatura. O toque alterna o que pode ser alternado
+        (luz, persiana, ar, mídia, interruptor...), ou executa a ação personalizada, se houver.
+      collapsed: true
+      input:
+        card_1_entidade:
+          name: "Card 1: entidade"
+          default: ""
+          selector:
+            entity:
+        card_1_nome:
+          name: "Card 1: nome"
+          default: ""
+          selector:
+            text:
+        card_1_icone:
+          name: "Card 1: ícone"
+          default: ""
+          selector:
+            icon:
+        card_1_acao:
+          name: "Card 1: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_2_entidade:
+          name: "Card 2: entidade"
+          default: ""
+          selector:
+            entity:
+        card_2_nome:
+          name: "Card 2: nome"
+          default: ""
+          selector:
+            text:
+        card_2_icone:
+          name: "Card 2: ícone"
+          default: ""
+          selector:
+            icon:
+        card_2_acao:
+          name: "Card 2: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_3_entidade:
+          name: "Card 3: entidade"
+          default: ""
+          selector:
+            entity:
+        card_3_nome:
+          name: "Card 3: nome"
+          default: ""
+          selector:
+            text:
+        card_3_icone:
+          name: "Card 3: ícone"
+          default: ""
+          selector:
+            icon:
+        card_3_acao:
+          name: "Card 3: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_4_entidade:
+          name: "Card 4: entidade"
+          default: ""
+          selector:
+            entity:
+        card_4_nome:
+          name: "Card 4: nome"
+          default: ""
+          selector:
+            text:
+        card_4_icone:
+          name: "Card 4: ícone"
+          default: ""
+          selector:
+            icon:
+        card_4_acao:
+          name: "Card 4: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_5_entidade:
+          name: "Card 5: entidade"
+          default: ""
+          selector:
+            entity:
+        card_5_nome:
+          name: "Card 5: nome"
+          default: ""
+          selector:
+            text:
+        card_5_icone:
+          name: "Card 5: ícone"
+          default: ""
+          selector:
+            icon:
+        card_5_acao:
+          name: "Card 5: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_6_entidade:
+          name: "Card 6: entidade"
+          default: ""
+          selector:
+            entity:
+        card_6_nome:
+          name: "Card 6: nome"
+          default: ""
+          selector:
+            text:
+        card_6_icone:
+          name: "Card 6: ícone"
+          default: ""
+          selector:
+            icon:
+        card_6_acao:
+          name: "Card 6: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_7_entidade:
+          name: "Card 7: entidade"
+          default: ""
+          selector:
+            entity:
+        card_7_nome:
+          name: "Card 7: nome"
+          default: ""
+          selector:
+            text:
+        card_7_icone:
+          name: "Card 7: ícone"
+          default: ""
+          selector:
+            icon:
+        card_7_acao:
+          name: "Card 7: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_8_entidade:
+          name: "Card 8: entidade"
+          default: ""
+          selector:
+            entity:
+        card_8_nome:
+          name: "Card 8: nome"
+          default: ""
+          selector:
+            text:
+        card_8_icone:
+          name: "Card 8: ícone"
+          default: ""
+          selector:
+            icon:
+        card_8_acao:
+          name: "Card 8: ação personalizada"
+          default: []
+          selector:
+            action:
+        card_9_entidade:
+          name: "Card 9: entidade"
+          default: ""
+          selector:
+            entity:
+        card_9_nome:
+          name: "Card 9: nome"
+          default: ""
+          selector:
+            text:
+        card_9_icone:
+          name: "Card 9: ícone"
+          default: ""
+          selector:
+            icon:
+        card_9_acao:
+          name: "Card 9: ação personalizada"
+          default: []
+          selector:
+            action:
+    protetor:
+      name: Protetor de tela
+      icon: mdi:monitor-shimmer
+      description: >-
+        Aparece depois do "Timeout Sleep", no brilho de "Display Brightness Sleep": relógio, data, temperatura e até 4
+        linhas de sensores. O bloco muda de lugar a cada minuto, para não marcar a tela. Um toque acorda o painel.
+      collapsed: true
+      input:
+        pt_temperatura:
+          name: Sensor de temperatura
+          description: Opcional. Sem ele, a temperatura não aparece.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+                  device_class: temperature
+        pt_linha_1_entidade:
+          name: "Linha 1: entidade"
+          default: ""
+          selector:
+            entity:
+        pt_linha_1_nome:
+          name: "Linha 1: nome"
+          description: Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text:
+        pt_linha_2_entidade:
+          name: "Linha 2: entidade"
+          default: ""
+          selector:
+            entity:
+        pt_linha_2_nome:
+          name: "Linha 2: nome"
+          description: Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text:
+        pt_linha_3_entidade:
+          name: "Linha 3: entidade"
+          default: ""
+          selector:
+            entity:
+        pt_linha_3_nome:
+          name: "Linha 3: nome"
+          description: Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text:
+        pt_linha_4_entidade:
+          name: "Linha 4: entidade"
+          default: ""
+          selector:
+            entity:
+        pt_linha_4_nome:
+          name: "Linha 4: nome"
+          description: Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text:
+        pt_acordar:
+          name: Sensores de acordar
+          description: >-
+            Presença, movimento, porta... Ligados, acordam o painel e não o deixam esmaecer nem dormir.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: binary_sensor
+        pt_cor_relogio:
+          name: Cor do relógio
+          default: [142, 155, 179]
+          selector:
+            color_rgb:
+        pt_cor_fundo:
+          name: Cor do fundo
+          default: [0, 0, 0]
+          selector:
+            color_rgb:
+    avancadas:
+      name: Configurações Avançadas
+      icon: mdi:cog-outline
+      collapsed: true
+      input:
+        toque:
+          name: Comportamento do toque
+          description: >-
+            O que o toque simples faz nas entidades que têm detalhes (luzes com brilho, cor ou temperatura, mídia, ar e
+            persiana). O toque duplo faz o oposto. Entidades sem detalhes sempre alternam com um toque.
+          default: detalhes
+          selector:
+            select:
+              options:
+                - label: Abrir detalhes
+                  value: detalhes
+                - label: Alternar (ligar/desligar)
+                  value: alternar
+
+mode: queued
+max: 10
+
+triggers:
+  # Salvar qualquer automação recarrega as automações; o gerador só grava se o YAML mudou
+  - trigger: event
+    event_type: automation_reloaded
+    id: gerar
+  # Toque num botão com ação personalizada
+  - trigger: event
+    event_type: esphome.guition_essential
+    event_data:
+      tipo: botao
+    id: botao
+
+variables:
+  titulo: !input titulo
+  arquivo: !input arquivo
+  toque: !input toque
+  pt_temperatura: !input pt_temperatura
+  pt_acordar: !input pt_acordar
+  pt_cor_relogio: !input pt_cor_relogio
+  pt_cor_fundo: !input pt_cor_fundo
+  pt_linhas:
+    - entidade: !input pt_linha_1_entidade
+      nome: !input pt_linha_1_nome
+    - entidade: !input pt_linha_2_entidade
+      nome: !input pt_linha_2_nome
+    - entidade: !input pt_linha_3_entidade
+      nome: !input pt_linha_3_nome
+    - entidade: !input pt_linha_4_entidade
+      nome: !input pt_linha_4_nome
+  pagina_1:
+    - entidade: !input p1_b1_entidade
+      nome: !input p1_b1_nome
+      area: !input p1_b1_area
+      icone: !input p1_b1_icone
+      acao: !input p1_b1_acao
+    - entidade: !input p1_b2_entidade
+      nome: !input p1_b2_nome
+      area: !input p1_b2_area
+      icone: !input p1_b2_icone
+      acao: !input p1_b2_acao
+    - entidade: !input p1_b3_entidade
+      nome: !input p1_b3_nome
+      area: !input p1_b3_area
+      icone: !input p1_b3_icone
+      acao: !input p1_b3_acao
+    - entidade: !input p1_b4_entidade
+      nome: !input p1_b4_nome
+      area: !input p1_b4_area
+      icone: !input p1_b4_icone
+      acao: !input p1_b4_acao
+    - entidade: !input p1_b5_entidade
+      nome: !input p1_b5_nome
+      area: !input p1_b5_area
+      icone: !input p1_b5_icone
+      acao: !input p1_b5_acao
+    - entidade: !input p1_b6_entidade
+      nome: !input p1_b6_nome
+      area: !input p1_b6_area
+      icone: !input p1_b6_icone
+      acao: !input p1_b6_acao
+    - entidade: !input p1_b7_entidade
+      nome: !input p1_b7_nome
+      area: !input p1_b7_area
+      icone: !input p1_b7_icone
+      acao: !input p1_b7_acao
+    - entidade: !input p1_b8_entidade
+      nome: !input p1_b8_nome
+      area: !input p1_b8_area
+      icone: !input p1_b8_icone
+      acao: !input p1_b8_acao
+    - entidade: !input p1_b9_entidade
+      nome: !input p1_b9_nome
+      area: !input p1_b9_area
+      icone: !input p1_b9_icone
+      acao: !input p1_b9_acao
+    - entidade: !input p1_b10_entidade
+      nome: !input p1_b10_nome
+      area: !input p1_b10_area
+      icone: !input p1_b10_icone
+      acao: !input p1_b10_acao
+    - entidade: !input p1_b11_entidade
+      nome: !input p1_b11_nome
+      area: !input p1_b11_area
+      icone: !input p1_b11_icone
+      acao: !input p1_b11_acao
+    - entidade: !input p1_b12_entidade
+      nome: !input p1_b12_nome
+      area: !input p1_b12_area
+      icone: !input p1_b12_icone
+      acao: !input p1_b12_acao
+  pagina_2:
+    - entidade: !input p2_b1_entidade
+      nome: !input p2_b1_nome
+      area: !input p2_b1_area
+      icone: !input p2_b1_icone
+      acao: !input p2_b1_acao
+    - entidade: !input p2_b2_entidade
+      nome: !input p2_b2_nome
+      area: !input p2_b2_area
+      icone: !input p2_b2_icone
+      acao: !input p2_b2_acao
+    - entidade: !input p2_b3_entidade
+      nome: !input p2_b3_nome
+      area: !input p2_b3_area
+      icone: !input p2_b3_icone
+      acao: !input p2_b3_acao
+    - entidade: !input p2_b4_entidade
+      nome: !input p2_b4_nome
+      area: !input p2_b4_area
+      icone: !input p2_b4_icone
+      acao: !input p2_b4_acao
+    - entidade: !input p2_b5_entidade
+      nome: !input p2_b5_nome
+      area: !input p2_b5_area
+      icone: !input p2_b5_icone
+      acao: !input p2_b5_acao
+    - entidade: !input p2_b6_entidade
+      nome: !input p2_b6_nome
+      area: !input p2_b6_area
+      icone: !input p2_b6_icone
+      acao: !input p2_b6_acao
+    - entidade: !input p2_b7_entidade
+      nome: !input p2_b7_nome
+      area: !input p2_b7_area
+      icone: !input p2_b7_icone
+      acao: !input p2_b7_acao
+    - entidade: !input p2_b8_entidade
+      nome: !input p2_b8_nome
+      area: !input p2_b8_area
+      icone: !input p2_b8_icone
+      acao: !input p2_b8_acao
+    - entidade: !input p2_b9_entidade
+      nome: !input p2_b9_nome
+      area: !input p2_b9_area
+      icone: !input p2_b9_icone
+      acao: !input p2_b9_acao
+    - entidade: !input p2_b10_entidade
+      nome: !input p2_b10_nome
+      area: !input p2_b10_area
+      icone: !input p2_b10_icone
+      acao: !input p2_b10_acao
+    - entidade: !input p2_b11_entidade
+      nome: !input p2_b11_nome
+      area: !input p2_b11_area
+      icone: !input p2_b11_icone
+      acao: !input p2_b11_acao
+    - entidade: !input p2_b12_entidade
+      nome: !input p2_b12_nome
+      area: !input p2_b12_area
+      icone: !input p2_b12_icone
+      acao: !input p2_b12_acao
+  pagina_3:
+    - entidade: !input p3_b1_entidade
+      nome: !input p3_b1_nome
+      area: !input p3_b1_area
+      icone: !input p3_b1_icone
+      acao: !input p3_b1_acao
+    - entidade: !input p3_b2_entidade
+      nome: !input p3_b2_nome
+      area: !input p3_b2_area
+      icone: !input p3_b2_icone
+      acao: !input p3_b2_acao
+    - entidade: !input p3_b3_entidade
+      nome: !input p3_b3_nome
+      area: !input p3_b3_area
+      icone: !input p3_b3_icone
+      acao: !input p3_b3_acao
+    - entidade: !input p3_b4_entidade
+      nome: !input p3_b4_nome
+      area: !input p3_b4_area
+      icone: !input p3_b4_icone
+      acao: !input p3_b4_acao
+    - entidade: !input p3_b5_entidade
+      nome: !input p3_b5_nome
+      area: !input p3_b5_area
+      icone: !input p3_b5_icone
+      acao: !input p3_b5_acao
+    - entidade: !input p3_b6_entidade
+      nome: !input p3_b6_nome
+      area: !input p3_b6_area
+      icone: !input p3_b6_icone
+      acao: !input p3_b6_acao
+    - entidade: !input p3_b7_entidade
+      nome: !input p3_b7_nome
+      area: !input p3_b7_area
+      icone: !input p3_b7_icone
+      acao: !input p3_b7_acao
+    - entidade: !input p3_b8_entidade
+      nome: !input p3_b8_nome
+      area: !input p3_b8_area
+      icone: !input p3_b8_icone
+      acao: !input p3_b8_acao
+    - entidade: !input p3_b9_entidade
+      nome: !input p3_b9_nome
+      area: !input p3_b9_area
+      icone: !input p3_b9_icone
+      acao: !input p3_b9_acao
+    - entidade: !input p3_b10_entidade
+      nome: !input p3_b10_nome
+      area: !input p3_b10_area
+      icone: !input p3_b10_icone
+      acao: !input p3_b10_acao
+    - entidade: !input p3_b11_entidade
+      nome: !input p3_b11_nome
+      area: !input p3_b11_area
+      icone: !input p3_b11_icone
+      acao: !input p3_b11_acao
+    - entidade: !input p3_b12_entidade
+      nome: !input p3_b12_nome
+      area: !input p3_b12_area
+      icone: !input p3_b12_icone
+      acao: !input p3_b12_acao
+  pagina_4:
+    - entidade: !input p4_b1_entidade
+      nome: !input p4_b1_nome
+      area: !input p4_b1_area
+      icone: !input p4_b1_icone
+      acao: !input p4_b1_acao
+    - entidade: !input p4_b2_entidade
+      nome: !input p4_b2_nome
+      area: !input p4_b2_area
+      icone: !input p4_b2_icone
+      acao: !input p4_b2_acao
+    - entidade: !input p4_b3_entidade
+      nome: !input p4_b3_nome
+      area: !input p4_b3_area
+      icone: !input p4_b3_icone
+      acao: !input p4_b3_acao
+    - entidade: !input p4_b4_entidade
+      nome: !input p4_b4_nome
+      area: !input p4_b4_area
+      icone: !input p4_b4_icone
+      acao: !input p4_b4_acao
+    - entidade: !input p4_b5_entidade
+      nome: !input p4_b5_nome
+      area: !input p4_b5_area
+      icone: !input p4_b5_icone
+      acao: !input p4_b5_acao
+    - entidade: !input p4_b6_entidade
+      nome: !input p4_b6_nome
+      area: !input p4_b6_area
+      icone: !input p4_b6_icone
+      acao: !input p4_b6_acao
+    - entidade: !input p4_b7_entidade
+      nome: !input p4_b7_nome
+      area: !input p4_b7_area
+      icone: !input p4_b7_icone
+      acao: !input p4_b7_acao
+    - entidade: !input p4_b8_entidade
+      nome: !input p4_b8_nome
+      area: !input p4_b8_area
+      icone: !input p4_b8_icone
+      acao: !input p4_b8_acao
+    - entidade: !input p4_b9_entidade
+      nome: !input p4_b9_nome
+      area: !input p4_b9_area
+      icone: !input p4_b9_icone
+      acao: !input p4_b9_acao
+    - entidade: !input p4_b10_entidade
+      nome: !input p4_b10_nome
+      area: !input p4_b10_area
+      icone: !input p4_b10_icone
+      acao: !input p4_b10_acao
+    - entidade: !input p4_b11_entidade
+      nome: !input p4_b11_nome
+      area: !input p4_b11_area
+      icone: !input p4_b11_icone
+      acao: !input p4_b11_acao
+    - entidade: !input p4_b12_entidade
+      nome: !input p4_b12_nome
+      area: !input p4_b12_area
+      icone: !input p4_b12_icone
+      acao: !input p4_b12_acao
+  cards:
+    - entidade: !input card_1_entidade
+      nome: !input card_1_nome
+      icone: !input card_1_icone
+      acao: !input card_1_acao
+    - entidade: !input card_2_entidade
+      nome: !input card_2_nome
+      icone: !input card_2_icone
+      acao: !input card_2_acao
+    - entidade: !input card_3_entidade
+      nome: !input card_3_nome
+      icone: !input card_3_icone
+      acao: !input card_3_acao
+    - entidade: !input card_4_entidade
+      nome: !input card_4_nome
+      icone: !input card_4_icone
+      acao: !input card_4_acao
+    - entidade: !input card_5_entidade
+      nome: !input card_5_nome
+      icone: !input card_5_icone
+      acao: !input card_5_acao
+    - entidade: !input card_6_entidade
+      nome: !input card_6_nome
+      icone: !input card_6_icone
+      acao: !input card_6_acao
+    - entidade: !input card_7_entidade
+      nome: !input card_7_nome
+      icone: !input card_7_icone
+      acao: !input card_7_acao
+    - entidade: !input card_8_entidade
+      nome: !input card_8_nome
+      icone: !input card_8_icone
+      acao: !input card_8_acao
+    - entidade: !input card_9_entidade
+      nome: !input card_9_nome
+      icone: !input card_9_icone
+      acao: !input card_9_acao
+  configuracao: >-
+    {%- set ns = namespace(paginas=[], pagina=[], resumo=[], linhas=[]) -%}
+    {%- for pagina in [pagina_1, pagina_2, pagina_3, pagina_4] -%}
+      {%- set ns.pagina = [] -%}
+      {%- for b in pagina -%}
+        {%- if b.entidade -%}
+          {%- set ns.pagina = ns.pagina + [dict(
+                entidade=b.entidade,
+                nome=b.nome or state_attr(b.entidade, 'friendly_name') or '',
+                area=b.area or area_name(b.entidade) or '',
+                icone=b.icone or '',
+                acao=(b.acao | count > 0) if b.acao else false,
+                atributos=dict(supported_color_modes=state_attr(b.entidade, 'supported_color_modes'), min_color_temp_kelvin=state_attr(b.entidade, 'min_color_temp_kelvin'), max_color_temp_kelvin=state_attr(b.entidade, 'max_color_temp_kelvin'), supported_features=state_attr(b.entidade, 'supported_features'), device_class=state_attr(b.entidade, 'device_class'), hvac_modes=state_attr(b.entidade, 'hvac_modes'), fan_modes=state_attr(b.entidade, 'fan_modes'), swing_modes=state_attr(b.entidade, 'swing_modes'), min_temp=state_attr(b.entidade, 'min_temp'), max_temp=state_attr(b.entidade, 'max_temp'), unit_of_measurement=state_attr(b.entidade, 'unit_of_measurement'), temperature_unit=state_attr(b.entidade, 'temperature_unit')))] -%}
+        {%- else -%}
+          {%- set ns.pagina = ns.pagina + [none] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- set ns.paginas = ns.paginas + [ns.pagina] -%}
+    {%- endfor -%}
+    {%- for c in cards -%}
+      {%- if c.entidade -%}
+        {%- set ns.resumo = ns.resumo + [dict(
+              entidade=c.entidade,
+              nome=c.nome or state_attr(c.entidade, 'friendly_name') or '',
+              icone=c.icone or '',
+              acao=(c.acao | count > 0) if c.acao else false,
+              atributos=dict(supported_color_modes=state_attr(c.entidade, 'supported_color_modes'), min_color_temp_kelvin=state_attr(c.entidade, 'min_color_temp_kelvin'), max_color_temp_kelvin=state_attr(c.entidade, 'max_color_temp_kelvin'), supported_features=state_attr(c.entidade, 'supported_features'), device_class=state_attr(c.entidade, 'device_class'), hvac_modes=state_attr(c.entidade, 'hvac_modes'), fan_modes=state_attr(c.entidade, 'fan_modes'), swing_modes=state_attr(c.entidade, 'swing_modes'), min_temp=state_attr(c.entidade, 'min_temp'), max_temp=state_attr(c.entidade, 'max_temp'), unit_of_measurement=state_attr(c.entidade, 'unit_of_measurement'), temperature_unit=state_attr(c.entidade, 'temperature_unit')))] -%}
+      {%- else -%}
+        {%- set ns.resumo = ns.resumo + [none] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- set ns.linhas = [] -%}
+    {%- for l in pt_linhas -%}
+      {%- if l.entidade -%}
+        {%- set ns.linhas = ns.linhas + [dict(
+              entidade=l.entidade,
+              nome=l.nome or state_attr(l.entidade, 'friendly_name') or '',
+              atributos=dict(device_class=state_attr(l.entidade, 'device_class'),
+                             unit_of_measurement=state_attr(l.entidade, 'unit_of_measurement'),
+                             temperature_unit=state_attr(l.entidade, 'temperature_unit')))] -%}
+      {%- else -%}
+        {%- set ns.linhas = ns.linhas + [none] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- set protetor = dict(
+          temperatura=dict(entidade=pt_temperatura,
+                           atributos=dict(unit_of_measurement=state_attr(pt_temperatura, 'unit_of_measurement')))
+                      if pt_temperatura else none,
+          linhas=ns.linhas,
+          acordar=pt_acordar if pt_acordar is list else ([pt_acordar] if pt_acordar else []),
+          cor_relogio=pt_cor_relogio,
+          cor_fundo=pt_cor_fundo) -%}
+    {{ dict(versao=1, titulo=titulo, paginas=ns.paginas, resumo=ns.resumo, protetor=protetor, avancadas=dict(toque=toque))
+       | to_json }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: botao
+        sequence:
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b1' }}"
+                sequence: !input p1_b1_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b2' }}"
+                sequence: !input p1_b2_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b3' }}"
+                sequence: !input p1_b3_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b4' }}"
+                sequence: !input p1_b4_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b5' }}"
+                sequence: !input p1_b5_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b6' }}"
+                sequence: !input p1_b6_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b7' }}"
+                sequence: !input p1_b7_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b8' }}"
+                sequence: !input p1_b8_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b9' }}"
+                sequence: !input p1_b9_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b10' }}"
+                sequence: !input p1_b10_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b11' }}"
+                sequence: !input p1_b11_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p1_b12' }}"
+                sequence: !input p1_b12_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b1' }}"
+                sequence: !input p2_b1_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b2' }}"
+                sequence: !input p2_b2_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b3' }}"
+                sequence: !input p2_b3_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b4' }}"
+                sequence: !input p2_b4_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b5' }}"
+                sequence: !input p2_b5_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b6' }}"
+                sequence: !input p2_b6_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b7' }}"
+                sequence: !input p2_b7_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b8' }}"
+                sequence: !input p2_b8_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b9' }}"
+                sequence: !input p2_b9_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b10' }}"
+                sequence: !input p2_b10_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b11' }}"
+                sequence: !input p2_b11_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p2_b12' }}"
+                sequence: !input p2_b12_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b1' }}"
+                sequence: !input p3_b1_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b2' }}"
+                sequence: !input p3_b2_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b3' }}"
+                sequence: !input p3_b3_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b4' }}"
+                sequence: !input p3_b4_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b5' }}"
+                sequence: !input p3_b5_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b6' }}"
+                sequence: !input p3_b6_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b7' }}"
+                sequence: !input p3_b7_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b8' }}"
+                sequence: !input p3_b8_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b9' }}"
+                sequence: !input p3_b9_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b10' }}"
+                sequence: !input p3_b10_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b11' }}"
+                sequence: !input p3_b11_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p3_b12' }}"
+                sequence: !input p3_b12_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b1' }}"
+                sequence: !input p4_b1_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b2' }}"
+                sequence: !input p4_b2_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b3' }}"
+                sequence: !input p4_b3_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b4' }}"
+                sequence: !input p4_b4_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b5' }}"
+                sequence: !input p4_b5_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b6' }}"
+                sequence: !input p4_b6_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b7' }}"
+                sequence: !input p4_b7_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b8' }}"
+                sequence: !input p4_b8_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b9' }}"
+                sequence: !input p4_b9_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b10' }}"
+                sequence: !input p4_b10_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b11' }}"
+                sequence: !input p4_b11_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'p4_b12' }}"
+                sequence: !input p4_b12_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r1' }}"
+                sequence: !input card_1_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r2' }}"
+                sequence: !input card_2_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r3' }}"
+                sequence: !input card_3_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r4' }}"
+                sequence: !input card_4_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r5' }}"
+                sequence: !input card_5_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r6' }}"
+                sequence: !input card_6_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r7' }}"
+                sequence: !input card_7_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r8' }}"
+                sequence: !input card_8_acao
+              - conditions:
+                  - condition: template
+                    value_template: "{{ trigger.event.data.botao == 'r9' }}"
+                sequence: !input card_9_acao
+    default:
+      - action: shell_command.guition_essential_gerar
+        data:
+          config: "{{ configuracao | base64_encode }}"
+          saida: "{{ arquivo }}"
+        response_variable: resultado
+      - if:
+          - condition: template
+            value_template: "{{ resultado.returncode != 0 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: guition_essential
+              title: Guition Essential
+              message: "O painel não foi gerado: {{ resultado.stderr or resultado.stdout }}"
+        else:
+          - if:
+              - condition: template
+                value_template: "{{ 'sem mudanças' not in resultado.stdout }}"
+            then:
+              - action: persistent_notification.create
+                data:
+                  notification_id: guition_essential
+                  title: Guition Essential
+                  message: >-
+                    O YAML do painel foi gerado de novo em {{ arquivo }}. Para aplicar, abra o ESPHome Device Builder e
+                    clique em "Install" no painel. {{ resultado.stderr }}

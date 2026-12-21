@@ -1,0 +1,13 @@
+# Arquivo do dispositivo para validar e compilar a partir do repositório (o CI usa este).
+# No Home Assistant, use o exemplos/dispositivo.yaml, que puxa o pacote base do GitHub.
+substitutions:
+  name: interruptor-1-quarto-principal
+  friendly_name: Interruptor 1 Quarto Principal
+  api_key: !secret interruptor-1-do-quarto-principal-api-key
+  wifi_ssid: !secret wifi_ssid
+  wifi_password: !secret wifi_password
+  ha_url: !secret ha_url
+
+packages:
+  base: !include esphome/guition_essential.yaml
+  interface: !include painel-quarto-principal.yaml

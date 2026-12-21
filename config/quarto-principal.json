@@ -1,0 +1,376 @@
+{
+  "_comentario": "Configuração do painel no formato que o blueprint manda ao gerar_painel.py. O campo chave só existe aqui (o blueprint não tem): mantém os IDs do painel de antes. A ação personalizada (acao: true) só funciona com a automação do blueprint, que recebe o evento e executa a ação.",
+  "versao": 1,
+  "titulo": "Suíte Principal",
+  "paginas": [
+    [
+      {
+        "chave": "principal",
+        "entidade": "light.luz_principal_do_quarto_principal",
+        "nome": "Principal",
+        "area": "Quarto",
+        "icone": "mdi:ceiling-light",
+        "atributos": {
+          "supported_color_modes": [
+            "color_temp"
+          ],
+          "min_color_temp_kelvin": 2000,
+          "max_color_temp_kelvin": 6493
+        }
+      },
+      {
+        "chave": "secundaria",
+        "entidade": "light.luz_secundaria_do_quarto_principal",
+        "nome": "Secundária",
+        "area": "Quarto",
+        "icone": "mdi:ceiling-light",
+        "atributos": {
+          "supported_color_modes": [
+            "color_temp",
+            "xy"
+          ],
+          "min_color_temp_kelvin": 2000,
+          "max_color_temp_kelvin": 6535
+        }
+      },
+      {
+        "chave": "acessoria",
+        "entidade": "light.luz_acessoria_do_quarto_principal",
+        "nome": "Acessória",
+        "area": "Quarto",
+        "icone": "mdi:lightbulb",
+        "atributos": {
+          "supported_color_modes": [
+            "brightness"
+          ]
+        }
+      },
+      {
+        "chave": "arandela",
+        "entidade": "light.arandela_do_quarto_principal",
+        "nome": "Arandela",
+        "area": "Quarto",
+        "icone": "mdi:lamp",
+        "atributos": {
+          "supported_color_modes": [
+            "onoff"
+          ]
+        }
+      },
+      {
+        "chave": "entrada",
+        "entidade": "light.luz_da_entrada_do_quarto_principal",
+        "nome": "Entrada",
+        "area": "Quarto",
+        "icone": "mdi:lightbulb",
+        "atributos": {
+          "supported_color_modes": [
+            "color_temp",
+            "xy"
+          ],
+          "min_color_temp_kelvin": 2000,
+          "max_color_temp_kelvin": 6535
+        }
+      },
+      {
+        "chave": "penteadeira",
+        "entidade": "light.luz_da_penteadeira",
+        "nome": "Penteadeira",
+        "area": "Quarto",
+        "icone": "mdi:string-lights",
+        "atributos": {
+          "supported_color_modes": [
+            "color_temp"
+          ],
+          "min_color_temp_kelvin": 2000,
+          "max_color_temp_kelvin": 6329
+        }
+      },
+      {
+        "chave": "closet",
+        "entidade": "light.luz_principal_do_closet",
+        "nome": "Principal",
+        "area": "Closet",
+        "icone": "mdi:ceiling-light",
+        "atributos": {
+          "supported_color_modes": [
+            "brightness"
+          ]
+        }
+      },
+      {
+        "chave": "armario_closet",
+        "entidade": "light.luz_do_armario_do_closet",
+        "nome": "Armário",
+        "area": "Closet",
+        "icone": "mdi:lightbulb",
+        "atributos": {
+          "supported_color_modes": [
+            "brightness"
+          ]
+        }
+      },
+      {
+        "chave": "banho_principal",
+        "entidade": "light.luz_principal_do_banheiro_principal",
+        "nome": "Principal",
+        "area": "Banheiro",
+        "icone": "mdi:ceiling-light",
+        "atributos": {
+          "supported_color_modes": [
+            "onoff"
+          ]
+        }
+      },
+      {
+        "chave": "banho_acessoria",
+        "entidade": "light.luz_acessoria_do_banheiro_principal",
+        "nome": "Acessória",
+        "area": "Banheiro",
+        "icone": "mdi:lightbulb",
+        "atributos": {
+          "supported_color_modes": [
+            "onoff"
+          ]
+        }
+      },
+      {
+        "chave": "pia",
+        "entidade": "light.luzes_da_pia_do_banheiro_principal",
+        "nome": "Pia",
+        "area": "Banheiro",
+        "icone": "mdi:string-lights",
+        "atributos": {
+          "supported_color_modes": [
+            "color_temp",
+            "xy"
+          ],
+          "min_color_temp_kelvin": 2000,
+          "max_color_temp_kelvin": 6535
+        }
+      },
+      {
+        "entidade": "sensor.suite_principal_qtde_luzes_ligadas",
+        "nome": "Apagar",
+        "area": "todas",
+        "icone": "mdi:power",
+        "acao": true,
+        "atributos": {
+          "unit_of_measurement": "acesas"
+        }
+      }
+    ],
+    [
+      {
+        "chave": "tv",
+        "entidade": "media_player.tv_do_quarto_principal",
+        "nome": "TV",
+        "area": "Quarto",
+        "icone": "mdi:television",
+        "atributos": {
+          "supported_features": 21937,
+          "device_class": "tv"
+        }
+      },
+      {
+        "chave": "cx_quarto",
+        "entidade": "media_player.quarto_principal",
+        "nome": "Caixa",
+        "area": "Quarto",
+        "icone": "mdi:speaker",
+        "atributos": {
+          "supported_features": 152461,
+          "device_class": "speaker"
+        }
+      },
+      {
+        "chave": "cx_banho",
+        "entidade": "media_player.banheiro_principal",
+        "nome": "Caixa",
+        "area": "Banheiro",
+        "icone": "mdi:speaker",
+        "atributos": {
+          "supported_features": 152461,
+          "device_class": "speaker"
+        }
+      },
+      {
+        "chave": "cx_suite",
+        "entidade": "media_player.suite_principal",
+        "nome": "Suíte",
+        "area": "Grupo",
+        "icone": "mdi:speaker-multiple",
+        "atributos": {
+          "supported_features": 152461,
+          "device_class": "speaker"
+        }
+      },
+      {
+        "chave": "ar",
+        "entidade": "climate.ar_condicionado_do_quarto_principal",
+        "nome": "Ar",
+        "area": "Quarto",
+        "icone": "mdi:air-conditioner",
+        "atributos": {
+          "hvac_modes": [
+            "auto",
+            "cool",
+            "dry",
+            "fan_only",
+            "heat",
+            "off"
+          ],
+          "fan_modes": [
+            "auto",
+            "min",
+            "low",
+            "medium",
+            "max"
+          ],
+          "swing_modes": [
+            "off",
+            "vertical"
+          ],
+          "min_temp": 18,
+          "max_temp": 30
+        }
+      },
+      {
+        "chave": "persiana",
+        "entidade": "cover.persiana_do_quarto_principal",
+        "nome": "Persiana",
+        "area": "Quarto",
+        "icone": "mdi:window-shutter",
+        "atributos": {
+          "supported_features": 15,
+          "device_class": "shutter"
+        }
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "resumo": [
+    {
+      "entidade": "sensor.suite_principal_qtde_luzes_ligadas",
+      "nome": "Luzes",
+      "icone": "mdi:lightbulb-group",
+      "acao": true,
+      "atributos": {
+        "unit_of_measurement": "acesas"
+      }
+    },
+    {
+      "entidade": "binary_sensor.sensor_da_janela_do_quarto_principal",
+      "nome": "Janela",
+      "icone": "mdi:window-closed-variant",
+      "atributos": {
+        "device_class": "window"
+      }
+    },
+    {
+      "entidade": "cover.persiana_do_quarto_principal",
+      "nome": "Persiana",
+      "atributos": {
+        "device_class": "shutter"
+      }
+    },
+    {
+      "entidade": "binary_sensor.sensor_das_portas_do_armario_do_quarto_principal",
+      "nome": "Armário",
+      "icone": "mdi:wardrobe",
+      "atributos": {
+        "device_class": "door"
+      }
+    },
+    {
+      "entidade": "climate.ar_condicionado_do_quarto_principal",
+      "nome": "Ar-condicionado"
+    },
+    {
+      "entidade": "media_player.suite_principal",
+      "nome": "Mídia",
+      "icone": "mdi:music",
+      "atributos": {
+        "device_class": "speaker"
+      }
+    },
+    {
+      "entidade": "weather.casa",
+      "nome": "Tempo",
+      "atributos": {
+        "temperature_unit": "°C"
+      }
+    },
+    null,
+    null
+  ],
+  "avancadas": {
+    "toque": "detalhes"
+  },
+  "protetor": {
+    "temperatura": null,
+    "cor_relogio": "#8E9BB3",
+    "cor_fundo": "#000000",
+    "acordar": [],
+    "linhas": [
+      {
+        "entidade": "binary_sensor.sensor_da_janela_do_quarto_principal",
+        "nome": "Janela",
+        "atributos": {
+          "device_class": "window"
+        }
+      },
+      {
+        "entidade": "binary_sensor.sensor_das_portas_do_armario_do_quarto_principal",
+        "nome": "Armário",
+        "atributos": {
+          "device_class": "door"
+        }
+      },
+      {
+        "entidade": "climate.ar_condicionado_do_quarto_principal",
+        "nome": "Ar-condicionado"
+      },
+      {
+        "entidade": "weather.casa",
+        "nome": "Tempo",
+        "atributos": {
+          "temperature_unit": "°C"
+        }
+      }
+    ]
+  }
+}

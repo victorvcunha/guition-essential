@@ -21,21 +21,27 @@ jobs:
       - name: O YAML gerado está atualizado?
         run: |
           python gerar_painel.py
-          git diff --exit-code painel-quarto-principal.yaml || {
-            echo "::error::painel-quarto-principal.yaml não bate com o gerar_painel.py — rode o gerador e faça commit"; exit 1; }
+          git diff --exit-code painel-quarto-principal.yaml esphome/guition_essential.yaml || {
+            echo "::error::painel-quarto-principal.yaml ou esphome/guition_essential.yaml não batem com o gerar_painel.py — rode o gerador e faça commit"; exit 1; }
+
+      - name: O blueprint gerado está atualizado?
+        run: |
+          python gerar_blueprint.py
+          git diff --exit-code blueprints/guition_essential.yaml || {
+            echo "::error::blueprints/guition_essential.yaml não bate com o gerar_blueprint.py — rode o gerador e faça commit"; exit 1; }
 
       - name: Secrets de teste
         run: cp secrets.example.yaml secrets.yaml
 
       - name: Validar configuração
-        run: esphome config painel-quarto-principal.yaml > /dev/null
+        run: esphome config dispositivo-local.yaml > /dev/null
 
       - name: Cache do PlatformIO
         uses: actions/cache@v4
         with:
           path: ~/.platformio
-          key: pio-${{ runner.os }}-${{ hashFiles('painel-quarto-principal.yaml') }}
+          key: pio-${{ runner.os }}-${{ hashFiles('esphome/guition_essential.yaml', 'painel-quarto-principal.yaml') }}
           restore-keys: pio-${{ runner.os }}-
 
       - name: Compilar
-        run: esphome compile painel-quarto-principal.yaml
+        run: esphome compile dispositivo-local.yaml

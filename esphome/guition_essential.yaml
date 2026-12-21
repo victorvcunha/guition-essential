@@ -1,0 +1,327 @@
+# Guition Essential 2026.12.1: pacote base (Guition ESP32-4848S040C_I, 4", 480x480, ST7701S + GT911, sem relés)
+# Hardware, rede, fontes e as entidades fixas. Não depende das entidades do painel: é o mesmo para todos.
+# Usado como pacote remoto (packages > url) pelo arquivo do dispositivo, junto com a interface gerada pelo blueprint.
+# Substituições que o arquivo do dispositivo define: name, friendly_name, api_key, wifi_ssid, wifi_password, ha_url.
+# Gerado por gerar_painel.py: não edite à mão
+
+substitutions:
+  ic_teto: "\U000F0769"      # ceiling-light
+  ic_lampada: "\U000F0335"   # lightbulb
+  ic_abajur: "\U000F06B5"    # lamp
+  ic_fita: "\U000F12BA"      # string-lights
+  ic_desligar: "\U000F0425"  # power
+  ic_fechar: "\U000F0156"    # close
+  ic_tv: "\U000F0502"        # television
+  ic_caixa: "\U000F04C3"     # speaker
+  ic_grupo: "\U000F0D38"     # speaker-multiple
+  ic_ar: "\U000F001B"        # air-conditioner
+  ic_persiana: "\U000F111C"  # window-shutter
+  ic_play: "\U000F040A"      # play
+  ic_pause: "\U000F03E4"     # pause
+  ic_prox: "\U000F04AD"      # skip-next
+  ic_ant: "\U000F04AE"       # skip-previous
+  ic_vol: "\U000F057E"       # volume-high
+  ic_vol_mais: "\U000F075D"  # volume-plus
+  ic_vol_menos: "\U000F075E" # volume-minus
+  ic_mais: "\U000F0415"      # plus
+  ic_menos: "\U000F0374"     # minus
+  ic_auto: "\U000F006A"      # autorenew
+  ic_frio: "\U000F0717"      # snowflake
+  ic_seco: "\U000F058E"      # water-percent
+  ic_vent: "\U000F0210"      # fan
+  ic_quente: "\U000F0238"    # fire
+  ic_subir: "\U000F0143"     # chevron-up
+  ic_parar: "\U000F04DB"     # stop
+  ic_descer: "\U000F0140"    # chevron-down
+  ic_luzes: "\U000F1253"     # lightbulb-group
+  ic_janela: "\U000F11DB"    # window-closed-variant
+  ic_armario: "\U000F0F90"   # wardrobe
+  ic_midia: "\U000F075A"     # music
+  ic_config: "\U000F0493"    # cog
+  ic_tempo: "\U000F051B"     # timer-outline
+  ic_brilho: "\U000F00DF"    # brightness-6
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  comment: Guition Essential
+  project:
+    name: victorvcunha.guition-essential
+    version: 2026.12.1
+
+esp32:
+  variant: esp32s3
+  cpu_frequency: 240MHz
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    advanced:
+      # -O2: mais rápido (precisa de mais RAM na máquina que compila)
+      compiler_optimization: PERF
+      # o chip de flash da placa é Boya; não carregar drivers de outros fabricantes economiza IRAM
+      flash_chip: boya
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  level: WARN
+  logs:
+    # o HA manda "None" para brilho/temperatura de luz apagada; não é erro
+    homeassistant.sensor: ERROR
+
+api:
+  encryption:
+    key: ${api_key}
+
+ota:
+  - platform: esphome
+    encryption:
+      key: ${api_key}
+    on_begin:
+      - light.turn_off: backlight
+
+wifi:
+  ssid: ${wifi_ssid}
+  password: ${wifi_password}
+  on_connect:
+    - text_sensor.template.publish:
+        id: nome_dispositivo
+        # como no NSPanel: minúsculas, e o que não é letra ou número vira "_" (o nome usado nas ações esphome.*)
+        state: !lambda |-
+          std::string nome;
+          bool sublinhado = false;
+          for (const char &c : App.get_name()) {
+            const unsigned char uc = static_cast<unsigned char>(c);
+            if (std::isalnum(uc)) {
+              nome += static_cast<char>(std::tolower(uc));
+              sublinhado = false;
+            } else if (!sublinhado) {
+              nome += '_';
+              sublinhado = true;
+            }
+          }
+          return nome;
+
+# ---------------------------------------------------------------------------
+# Hardware
+# ---------------------------------------------------------------------------
+spi:
+  - id: lcd_spi
+    clk_pin: GPIO48
+    mosi_pin: GPIO47
+
+i2c:
+  sda: GPIO19
+  scl:
+    number: GPIO45
+    ignore_strapping_warning: true
+
+display:
+  - platform: mipi_rgb
+    model: GUITION-4848S040
+    id: tela
+    update_interval: never
+    auto_clear_enabled: false
+
+touchscreen:
+  - platform: gt911
+    id: toque
+    display: tela
+    update_interval: 16ms     # lê o toque ~60x/s: reconhece deslizes rápidos
+    calibration:
+      x_min: 0
+      x_max: 479
+      y_min: 0
+      y_max: 479
+    transform:
+      mirror_y: true
+      mirror_x: true
+    on_touch:
+      # tela esmaecida ("Timeout Dimming"): o toque volta ao brilho normal e age normalmente
+      - if:
+          condition:
+            lambda: return id(tela_dim) && !id(dormindo);
+          then:
+            - lambda: id(tela_dim) = false;
+            - light.turn_on:
+                id: backlight
+                brightness: !lambda return id(brilho_tela).state / 100.0f;
+    on_release:
+      # dormindo ("Timeout Sleep"): o toque só acorda, na página de "Wake-up page"
+      - if:
+          condition:
+            lambda: return id(dormindo);
+          then:
+            - script.execute: acordar
+
+output:
+  - platform: ledc
+    id: backlight_pwm
+    pin: GPIO38
+    frequency: 150Hz
+
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Tela
+    internal: true            # o brilho é controlado pelas entidades "Display Brightness*"
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
+    default_transition_length: 250ms
+
+# ---------------------------------------------------------------------------
+# Entidades no Home Assistant: mesmos nomes do NSPanel Essential
+# ---------------------------------------------------------------------------
+number:
+  # Brilho da tela em uso
+  - platform: template
+    id: brilho_tela
+    name: Display Brightness
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: 100
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: sinc_config
+      - script.execute: aplicar_brilho
+
+  # Brilho da tela esmaecida (depois do "Timeout Dimming")
+  - platform: template
+    id: brilho_dim
+    name: Display Brightness Dimdown
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: 25
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: aplicar_brilho
+
+  # Brilho da tela dormindo (depois do "Timeout Sleep"); 0 = apagada
+  - platform: template
+    id: brilho_sono
+    name: Display Brightness Sleep
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: aplicar_brilho
+
+  # Tempo sem toque até voltar à página principal; 0 = nunca
+  - platform: template
+    id: tempo_pagina
+    name: Timeout Page
+    icon: mdi:timer
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 86400
+    step: 1
+    initial_value: 15
+    optimistic: true
+    restore_value: true
+
+  # Tempo sem toque até esmaecer a tela; 0 = nunca
+  - platform: template
+    id: tempo_dim
+    name: Timeout Dimming
+    icon: mdi:timer
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 86400
+    step: 1
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+
+  # Tempo sem toque até dormir; 0 = nunca
+  - platform: template
+    id: tempo_tela
+    name: Timeout Sleep
+    icon: mdi:timer
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 86400
+    step: 1
+    initial_value: 60
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: sinc_config
+
+button:
+  - platform: restart
+    name: Restart
+
+  - platform: factory_reset
+    name: Factory reset
+    disabled_by_default: true
+
+# ---------------------------------------------------------------------------
+# Capa do que está tocando (baixada do Home Assistant)
+# ---------------------------------------------------------------------------
+time:
+  - platform: homeassistant
+    id: relogio
+    on_time_sync:
+      - script.execute: atualizar_relogio
+    on_time:
+      - seconds: 0
+        then:
+          - script.execute: atualizar_relogio
+
+# ---------------------------------------------------------------------------
+# Fontes
+# ---------------------------------------------------------------------------
+font:
+  - file: "gfonts://Roboto"
+    id: roboto_13
+    size: 13
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto"
+    id: roboto_15
+    size: 15
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto"
+    id: roboto_20
+    size: 20
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto@500"
+    id: roboto_17
+    size: 17
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto@500"
+    id: roboto_24
+    size: 24
+    glyphsets: [GF_Latin_Core]
+  - file:
+      type: web
+      url: https://raw.githubusercontent.com/Templarian/MaterialDesign-Webfont/master/fonts/materialdesignicons-webfont.ttf
+    id: mdi_48
+    size: 48
+    glyphs: ["${ic_play}", "${ic_pause}", "${ic_prox}", "${ic_ant}", "${ic_vol_mais}", "${ic_vol_menos}",
+             "${ic_subir}", "${ic_parar}", "${ic_descer}", "${ic_mais}", "${ic_menos}"]
+  - file: "gfonts://Roboto@500"
+    id: roboto_72
+    size: 72
+    glyphs: "0123456789-°:"
+  - file: "gfonts://Roboto@300"
+    id: roboto_120
+    size: 120
+    glyphs: "0123456789-:"

@@ -4,9 +4,15 @@ Painel ESPHome/LVGL do Quarto Principal (suíte) do Victor, numa Guition ESP32-4
 
 ## Regras
 
-- **Nunca edite o `painel-quarto-principal.yaml` à mão.** Ele é gerado pelo `gerar_painel.py`. Mude o gerador, rode `python3 gerar_painel.py` e faça commit dos dois. O CI falha se o YAML não bater com o gerador.
-- Valide com `esphome config painel-quarto-principal.yaml` e compile antes de dar algo por pronto.
-- O painel no HA se chama `interruptor-1-quarto-principal`. As chaves da API e da OTA vêm de `!secret interruptor-1-do-quarto-principal-api-key`, e o endereço do HA de `!secret ha_url`.
+- **Nunca edite à mão o `painel-quarto-principal.yaml` (interface) nem o `esphome/guition_essential.yaml` (pacote base, remoto).** Os dois são gerados pelo `gerar_painel.py`. Mude o gerador, rode `python3 gerar_painel.py` e faça commit de tudo. O CI falha se não baterem com o gerador.
+- **Base x interface:** o que não depende das entidades vai para o pacote base (`SECOES_BASE` no gerador), que tem de sair igual para qualquer configuração. O arquivo do dispositivo (`exemplos/dispositivo.yaml` no HA, `dispositivo-local.yaml` no repositório) define as substituições e junta os dois pacotes. Uma versão nova (`VERSAO`) pede uma tag `vAAAA.MM.N`; a interface confere a versão do pacote base ao compilar.
+- **As entidades vêm da configuração**, não do código: do blueprint no HA ou de `config/quarto-principal.json` (o que o CI usa). Esse JSON reproduz o painel de hoje.
+- **Nunca edite o `blueprints/guition_essential.yaml` à mão.** Ele é gerado pelo `gerar_blueprint.py`; rode e faça commit dos dois.
+- O `gerar_painel.py` roda também dentro do HA (shell_command), então só pode usar a biblioteca padrão do Python.
+- **Ícones:** `mdi_icones.json` (nome → código) foi extraído da própria fonte `materialdesignicons-webfont.ttf` que o ESPHome baixa. Se a fonte ganhar ícones novos, extraia de novo.
+- Valide com `esphome config dispositivo-local.yaml` e compile antes de dar algo por pronto.
+- O painel no HA se chama `interruptor-1-quarto-principal`. No arquivo do dispositivo, as substituições `api_key` (chave da API e da OTA) e `ha_url` vêm de `!secret interruptor-1-do-quarto-principal-api-key` e `!secret ha_url`; os pacotes não usam `!secret`.
+- **Entidades no HA:** mesmos nomes (em inglês) do NSPanel Essential, para os dois painéis seguirem o mesmo padrão. Ao criar uma entidade nova, confira se o NSPanel tem uma equivalente e use o nome dela. A lista está no README.
 - Requer a opção "Allow the device to perform Home Assistant actions" na integração ESPHome.
 
 ## Armadilhas já conhecidas
@@ -16,8 +22,9 @@ Painel ESPHome/LVGL do Quarto Principal (suíte) do Victor, numa Guition ESP32-4
 - **Strings em YAML:** valores como `"off"` precisam de aspas, senão viram booleano (modos de swing e hvac).
 - **f-strings no gerador:** chaves `{}` de C++ dentro de f-string precisam ser `{{ }}`.
 - **Memória na compilação:** `compiler_optimization: PERF` usa muita RAM ao compilar ("Killed signal ... cc1plus" = falta de memória). Nesse caso, use `SIZE`.
-- **Ícones MDI:** confira o código no `materialdesignicons.css` antes de usar.
+- **Ícones MDI nos cards** vêm de `mdi_icones.json`; nos ícones fixos do YAML (substituições `ic_*`), confira o código lá também.
 - **Roda de cores:** o `color_picker` é ajustado no `on_boot` (roda em 100%, segundo filho escondido, fundo transparente).
+- **Compilar no Windows:** a pasta do projeto fica no OneDrive, que trava e some com arquivos da `.esphome` no meio da build ("Acesso negado", cabeçalhos que não existem). Compile com `$env:ESPHOME_DATA_DIR='C:\eb'` (caminho curto, fora do OneDrive) e `$env:ESPHOME_ESP_IDF_PREFIX='C:\eidf'`, pelo PowerShell.
 - **Logger:** `level: WARN`, e `homeassistant.sensor: ERROR`, porque o HA manda "None" para o brilho e a temperatura de luz apagada.
 
 ## Paleta (compartilhada com o NSPanel Essential)
