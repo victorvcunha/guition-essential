@@ -1,4 +1,8 @@
-"""Configuração da integração: uma só, sem campos (os painéis são configurados no blueprint)."""
+"""Configuração da integração: uma só, sem campos (os painéis são configurados no blueprint).
+
+Sem formulário de confirmação: escolher a integração em "Adicionar integração" já a adiciona, e o HA mostra a tela de
+sucesso. (Um formulário vazio não aparecia na tela.) Só uma por HA, pelo single_config_entry do manifest.json.
+"""
 from __future__ import annotations
 
 from typing import Any
@@ -12,8 +16,6 @@ class GuitionEssentialConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        await self.async_set_unique_id(DOMAIN)
-        self._abort_if_unique_id_configured()
-        if user_input is not None:
-            return self.async_create_entry(title="Guition Essential", data={})
-        return self.async_show_form(step_id="user")
+        if self._async_current_entries():
+            return self.async_abort(reason="single_instance_allowed")
+        return self.async_create_entry(title="Guition Essential", data={})

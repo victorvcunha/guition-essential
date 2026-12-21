@@ -29,7 +29,7 @@ remoto mudam juntos.
 3. Procure **Guition Essential**, abra e clique em **Baixar**.
 4. Reinicie o Home Assistant (**Configurações** > **Sistema** > botão de energia > **Reiniciar o Home Assistant**).
 5. Em **Configurações** > **Dispositivos e serviços** > **Adicionar integração**, procure **Guition Essential** e
-   confirme.
+   escolha. Ela é adicionada na hora, sem perguntas: a configuração dos painéis fica no blueprint.
 
 Uma notificação avisa que a integração foi instalada. O blueprint **Guition Essential** já aparece em
 **Configurações** > **Automações e cenas** > **Blueprints**.
@@ -106,7 +106,7 @@ nele. A notificação avisa isso ao salvar a automação. Para passar para o for
    packages:
      base:
        url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.2  # versão do Guition Essential (a integração atualiza)
+       ref: v2026.12.3  # versão do Guition Essential (a integração atualiza)
        refresh: 1d
        files:
          - esphome/guition_essential.yaml
