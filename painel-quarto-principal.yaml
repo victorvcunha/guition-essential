@@ -1,4 +1,4 @@
-# Guition Essential 2026.12.1: interface do painel "Suíte Principal"
+# Guition Essential 2026.12.2: interface do painel "Suíte Principal"
 # Páginas, sensores e scripts das entidades configuradas no blueprint (ou em config/*.json).
 # - Toque: conforme "Comportamento do toque" (abrir detalhes ou alternar); o toque duplo faz o oposto
 # - Botão com ação personalizada: o toque avisa o HA (evento esphome.guition_essential), que executa a ação
@@ -28,8 +28,8 @@ esphome:
     then:
       - lambda: |-
           // a interface e o pacote base (remoto) precisam ser da mesma versão
-          static_assert(std::string_view(ESPHOME_PROJECT_VERSION) == "2026.12.1",
-                        "Guition Essential: a interface foi gerada para a versao 2026.12.1, mas o pacote base e de outra "
+          static_assert(std::string_view(ESPHOME_PROJECT_VERSION) == "2026.12.2",
+                        "Guition Essential: a interface foi gerada para a versao 2026.12.2, mas o pacote base e de outra "
                         "versao. Use o gerar_painel.py da mesma versao do ref: do pacote remoto.");
           lv_obj_t *raiz = id(det_cor)->obj;
           lv_obj_set_style_bg_opa(raiz, LV_OPA_TRANSP, LV_PART_MAIN);
@@ -44,7 +44,7 @@ esphome:
           if (meio != nullptr) lv_obj_set_hidden(meio, true);
       - text_sensor.template.publish:
           id: versao_firmware
-          state: "2026.12.1"
+          state: "2026.12.2"
       - script.execute: publicar_pagina
       - light.turn_on:
           id: backlight

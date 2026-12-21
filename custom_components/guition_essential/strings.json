@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Guition Essential",
+        "description": "Installs the \"Guition Essential\" blueprint and the action that generates the panels for the ESPHome Device Builder. Then create one automation from the blueprint for each panel."
+      }
+    },
+    "abort": {
+      "already_configured": "Guition Essential is already installed.",
+      "single_instance_allowed": "Guition Essential is already installed."
+    }
+  },
+  "services": {
+    "gerar": {
+      "name": "Generate panel",
+      "description": "Generates a Guition Essential panel interface from the configuration built by the blueprint and, the first time, creates the device in the ESPHome Device Builder.",
+      "fields": {
+        "config": {
+          "name": "Configuration",
+          "description": "The panel configuration as JSON, in the format the blueprint builds."
+        },
+        "dispositivo": {
+          "name": "Device name",
+          "description": "The panel name in ESPHome (lowercase letters, numbers and hyphens)."
+        },
+        "nome_amigavel": {
+          "name": "Name in Home Assistant",
+          "description": "The device name in Home Assistant, used when the device is created."
+        }
+      }
+    }
+  }
+}

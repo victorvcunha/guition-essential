@@ -1,7 +1,7 @@
-# Arquivo do dispositivo no ESPHome Device Builder (/config/esphome/<nome>.yaml): copie e ajuste as substituições.
-# - O pacote base (hardware, rede, fontes) vem do GitHub, na versão de ref:.
-# - A interface (páginas e entidades) é gerada pelo blueprint em /config/esphome/guition-essential/.
-# O gerar_painel.py da pasta guition-essential precisa ser da mesma versão de ref: (a compilação avisa se não for).
+# Arquivo do dispositivo no ESPHome Device Builder (/config/esphome/<nome>.yaml). A integração cria este arquivo sozinha
+# na primeira vez; use este modelo só para um painel que já existia (mantenha a sua chave da API).
+# - O pacote base (hardware, rede, fontes) vem do GitHub, na versão de ref:, que a integração atualiza junto com ela.
+# - A interface (páginas e entidades) é gerada pelo blueprint em /config/esphome/guition-essential/<nome>.yaml.
 substitutions:
   name: interruptor-1-quarto-principal          # nome do dispositivo (o mesmo do Device Builder)
   friendly_name: Interruptor 1 Quarto Principal # nome que aparece no Home Assistant
@@ -13,7 +13,7 @@ substitutions:
 packages:
   base:
     url: https://github.com/victorvcunha/guition-essential
-    ref: v2026.12.1
+    ref: v2026.12.2  # versão do Guition Essential (a integração atualiza)
     refresh: 1d
     files:
       - esphome/guition_essential.yaml

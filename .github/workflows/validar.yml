@@ -27,8 +27,21 @@ jobs:
       - name: O blueprint gerado está atualizado?
         run: |
           python gerar_blueprint.py
-          git diff --exit-code blueprints/guition_essential.yaml || {
-            echo "::error::blueprints/guition_essential.yaml não bate com o gerar_blueprint.py — rode o gerador e faça commit"; exit 1; }
+          git diff --exit-code custom_components/guition_essential/blueprints/guition_essential.yaml || {
+            echo "::error::o blueprint não bate com o gerar_blueprint.py — rode o gerador e faça commit"; exit 1; }
+
+      - name: A versão da integração bate com a do gerador?
+        run: |
+          python - <<'EOF'
+          import json, re
+          m = json.load(open("custom_components/guition_essential/manifest.json"))["version"]
+          g = re.search(r'^VERSAO = "(.+)"', open("custom_components/guition_essential/gerar_painel.py", encoding="utf-8").read(), re.M).group(1)
+          assert m == g, f"manifest.json {m} != VERSAO {g}"
+          print("versão", m)
+          EOF
+
+      - name: Funções de arquivo da integração
+        run: python -m py_compile custom_components/guition_essential/*.py
 
       - name: Secrets de teste
         run: cp secrets.example.yaml secrets.yaml
@@ -45,3 +58,10 @@ jobs:
 
       - name: Compilar
         run: esphome compile dispositivo-local.yaml
+
+  integracao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hassfest (validação oficial de integrações do Home Assistant)
+        uses: home-assistant/actions/hassfest@master

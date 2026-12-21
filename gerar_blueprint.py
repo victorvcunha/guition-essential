@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Gera o blueprint do Guition Essential (blueprints/guition_essential.yaml).
+"""Gera o blueprint do Guition Essential (custom_components/guition_essential/blueprints/guition_essential.yaml).
 
-O blueprint é o formulário do painel no Home Assistant. Ao salvar a automação (ou ao executá-la à mão), ele monta a
-configuração em JSON, com os atributos que o gerador precisa (modos de cor, recursos dos media players, modos do ar...),
-e chama o gerar_painel.py pelo shell_command `guition_essential_gerar`. O YAML gerado é instalado pelo ESPHome Device Builder.
+O blueprint é o formulário do painel no Home Assistant; a integração o instala em blueprints/automation/guition_essential.
+Ao salvar a automação (ou ao executá-la à mão), ele monta a configuração em JSON, com os atributos que o gerador precisa
+(modos de cor, recursos dos media players, modos do ar...), e chama a ação guition_essential.gerar da integração, que
+grava a interface (e, na primeira vez, o arquivo do dispositivo) para o ESPHome Device Builder.
 
 Uso: python3 gerar_blueprint.py   (rode depois de mudar este arquivo e faça commit dos dois)
 """
@@ -25,14 +26,14 @@ blueprint:
   name: Guition Essential
   author: victorvcunha
   description: >-
-    Formulário do painel Guition Essential (ESP32-4848S040C_I). Ao salvar a automação, o painel é gerado de novo em YAML
-    para o ESPHome Device Builder, onde você instala com "Install". Também dá para gerar à mão, em "Executar ações".
+    Formulário do painel Guition Essential (ESP32-4848S040C_I). Ao salvar a automação, o painel é gerado de novo para o
+    ESPHome Device Builder, onde você instala com "Install". Também dá para gerar à mão, em "Executar ações".
     A mesma automação executa as ações personalizadas dos botões quando o painel avisa que foram tocados.
-    É preciso ter o shell_command `guition_essential_gerar` no configuration.yaml (veja o README do projeto).
+    Precisa da integração Guition Essential (instalada pelo Marketplace), que também mantém este blueprint atualizado.
+    Uma automação por painel.
   homeassistant:
     min_version: 2024.10.0
   domain: automation
-  source_url: https://github.com/victorvcunha/guition-essential/blob/main/blueprints/guition_essential.yaml
   input:
     painel:
       name: Painel
@@ -43,12 +44,18 @@ blueprint:
           default: Resumo
           selector:
             text:
-        arquivo:
-          name: Arquivo da interface
+        dispositivo:
+          name: Nome do dispositivo
           description: >-
-            Onde a interface gerada é gravada (páginas, sensores e scripts das entidades abaixo). O arquivo do dispositivo
-            no Device Builder a inclui em packages (interface: !include guition-essential/....yaml). Um arquivo por painel.
-          default: /config/esphome/guition-essential/interruptor-1-quarto-principal.yaml
+            O nome do painel no ESPHome: letras minúsculas, números e hífens. Na primeira vez, a integração cria o
+            dispositivo com esse nome no Device Builder. Para um painel que já existe, use o nome dele.
+          default: painel-guition
+          selector:
+            text:
+        nome_amigavel:
+          name: Nome no Home Assistant
+          description: O nome do dispositivo no Home Assistant (só vale quando a integração cria o dispositivo).
+          default: Painel Guition
           selector:
             text:""")
 
@@ -204,11 +211,13 @@ triggers:
     event_type: esphome.guition_essential
     event_data:
       tipo: botao
+      painel: !input dispositivo
     id: botao
 
 variables:
   titulo: !input titulo
-  arquivo: !input arquivo
+  dispositivo: !input dispositivo
+  nome_amigavel: !input nome_amigavel
   toque: !input toque
   pt_temperatura: !input pt_temperatura
   pt_acordar: !input pt_acordar
@@ -310,34 +319,60 @@ for c in range(1, CARDS + 1):
                     value_template: "{{{{ trigger.event.data.botao == 'r{c}' }}}}"
                 sequence: !input card_{c}_acao""")
 w("""    default:
-      - action: shell_command.guition_essential_gerar
+      - action: guition_essential.gerar
         data:
-          config: "{{ configuracao | base64_encode }}"
-          saida: "{{ arquivo }}"
+          config: "{{ configuracao }}"
+          dispositivo: "{{ dispositivo }}"
+          nome_amigavel: "{{ nome_amigavel }}"
         response_variable: resultado
-      - if:
-          - condition: template
-            value_template: "{{ resultado.returncode != 0 }}"
-        then:
-          - action: persistent_notification.create
-            data:
-              notification_id: guition_essential
-              title: Guition Essential
-              message: "O painel não foi gerado: {{ resultado.stderr or resultado.stdout }}"
-        else:
-          - if:
+      - choose:
+          - conditions:
               - condition: template
-                value_template: "{{ 'sem mudanças' not in resultado.stdout }}"
-            then:
+                value_template: "{{ resultado.returncode != 0 }}"
+            sequence:
               - action: persistent_notification.create
                 data:
-                  notification_id: guition_essential
+                  notification_id: "guition_essential_{{ dispositivo }}"
+                  title: Guition Essential
+                  message: "O painel {{ dispositivo }} não foi gerado: {{ resultado.stderr or resultado.stdout }}"
+          - conditions:
+              - condition: template
+                value_template: "{{ resultado.dispositivo == 'criado' }}"
+            sequence:
+              - action: persistent_notification.create
+                data:
+                  notification_id: "guition_essential_{{ dispositivo }}"
                   title: Guition Essential
                   message: >-
-                    O YAML do painel foi gerado de novo em {{ arquivo }}. Para aplicar, abra o ESPHome Device Builder e
-                    clique em "Install" no painel. {{ resultado.stderr }}""")
+                    O painel {{ dispositivo }} foi criado no ESPHome Device Builder. Na primeira vez, instale pelo cabo
+                    USB-C: no Device Builder, abra o menu do painel, escolha "Install" e depois "Manual download"
+                    (veja o guia de instalação). Depois, as atualizações vão pela rede. {{ resultado.stderr }}
+          - conditions:
+              - condition: template
+                value_template: "{{ resultado.dispositivo == 'sem_interface' }}"
+            sequence:
+              - action: persistent_notification.create
+                data:
+                  notification_id: "guition_essential_{{ dispositivo }}"
+                  title: Guition Essential
+                  message: >-
+                    A interface do painel {{ dispositivo }} foi gerada, mas o arquivo {{ dispositivo }}.yaml do Device
+                    Builder não a inclui (é de uma versão anterior). Troque o conteúdo dele pelo modelo do guia de
+                    instalação, mantendo a sua chave da API, e clique em "Install".
+          - conditions:
+              - condition: template
+                value_template: "{{ 'sem mudanças' not in resultado.stdout }}"
+            sequence:
+              - action: persistent_notification.create
+                data:
+                  notification_id: "guition_essential_{{ dispositivo }}"
+                  title: Guition Essential
+                  message: >-
+                    O painel {{ dispositivo }} foi gerado de novo. Para aplicar, abra o ESPHome Device Builder e clique em
+                    "Install" no painel. {{ resultado.stderr }}""")
 
-caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blueprints", "guition_essential.yaml")
+caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "custom_components", "guition_essential", "blueprints",
+                       "guition_essential.yaml")
 os.makedirs(os.path.dirname(caminho), exist_ok=True)
 with open(caminho, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(out) + "\n")

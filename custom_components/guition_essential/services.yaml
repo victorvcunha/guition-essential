@@ -1,0 +1,17 @@
+gerar:
+  fields:
+    config:
+      required: true
+      example: '{"versao": 1, "paginas": [], "resumo": []}'
+      selector:
+        text:
+          multiline: true
+    dispositivo:
+      required: true
+      example: painel-guition
+      selector:
+        text:
+    nome_amigavel:
+      example: Painel Guition
+      selector:
+        text:

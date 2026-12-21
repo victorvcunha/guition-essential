@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Guition Essential",
+        "description": "Instala o blueprint \"Guition Essential\" e a ação que gera os painéis para o ESPHome Device Builder. Depois, crie uma automação a partir do blueprint para cada painel."
+      }
+    },
+    "abort": {
+      "already_configured": "O Guition Essential já está instalado.",
+      "single_instance_allowed": "O Guition Essential já está instalado."
+    }
+  },
+  "services": {
+    "gerar": {
+      "name": "Gerar painel",
+      "description": "Gera a interface de um painel Guition Essential a partir da configuração montada pelo blueprint e, na primeira vez, cria o dispositivo no ESPHome Device Builder.",
+      "fields": {
+        "config": {
+          "name": "Configuração",
+          "description": "A configuração do painel em JSON, no formato que o blueprint monta."
+        },
+        "dispositivo": {
+          "name": "Nome do dispositivo",
+          "description": "O nome do painel no ESPHome (letras minúsculas, números e hífens)."
+        },
+        "nome_amigavel": {
+          "name": "Nome no Home Assistant",
+          "description": "O nome do dispositivo no Home Assistant, usado quando o dispositivo é criado."
+        }
+      }
+    }
+  }
+}

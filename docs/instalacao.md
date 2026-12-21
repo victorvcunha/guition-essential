@@ -3,137 +3,69 @@
 Este guia instala o Guition Essential numa **Guition ESP32-4848S040C_I** (sem base de relés), do zero até o painel
 funcionando no Home Assistant, e explica como atualizar depois.
 
-O painel tem três partes, que precisam estar na mesma versão:
+O Guition Essential tem duas partes:
 
-1. **Pacote base** (`esphome/guition_essential.yaml`): hardware, rede, fontes e as entidades fixas. O Device Builder baixa
-   do GitHub, na versão indicada em `ref:`.
-2. **Gerador** (`gerar_painel.py` e `mdi_icones.json`): fica numa pasta do HA e gera a interface do painel a partir do
-   blueprint.
-3. **Blueprint** (`blueprints/guition_essential.yaml`): o formulário onde você escolhe as entidades.
+1. A **integração** Guition Essential, instalada pelo **Marketplace** do Home Assistant. Ela traz o blueprint (o
+   formulário onde você escolhe as entidades) e o gerador, que transforma o formulário no código do painel.
+2. O **firmware** do painel, compilado e instalado pelo **ESPHome Device Builder**. A parte que não muda de um painel
+   para outro (hardware, rede, fontes) vem deste repositório como pacote remoto; a parte das entidades é gerada pela
+   integração.
 
-Nos exemplos abaixo, a versão é `v2026.12.1` e o painel se chama `interruptor-1-quarto-principal`. Troque pelos seus.
+A integração mantém as duas partes na mesma versão: quando ela é atualizada, o blueprint, o gerador e a versão do pacote
+remoto mudam juntos.
 
 ## O que é preciso
 
-- Home Assistant com o **ESPHome Device Builder** (o add-on ESPHome).
-- Um jeito de criar arquivos em `/config`: o add-on **Terminal & SSH** (o mais rápido, com os comandos abaixo), o
-  **File editor** ou o **Samba**.
-- Para a primeira gravação: um cabo **USB-C de dados** e um computador com Chrome ou Edge.
-  Depois disso, as atualizações são feitas pela rede (OTA).
+- Home Assistant 2026.12 ou mais novo, com o **ESPHome Device Builder** (o app ESPHome) e o Wi-Fi já configurado nele
+  (as chaves `wifi_ssid` e `wifi_password` em **Secrets**, que o Device Builder cria na primeira vez que você o usa).
+- Para a primeira gravação: um cabo **USB-C de dados** e um computador com Chrome ou Edge. Depois disso, as atualizações
+  são feitas pela rede.
 
-## 1. Copiar o gerador para o Home Assistant
+## 1. Instalar a integração
 
-O gerador roda dentro do HA, que só tem a biblioteca padrão do Python; não há nada para instalar. No Terminal do HA:
+1. Abra o **Marketplace** (no menu lateral do Home Assistant).
+2. No menu de três pontos, escolha **Repositórios personalizados**, cole `https://github.com/victorvcunha/guition-essential`,
+   escolha o tipo **Integração** e clique em **Adicionar**.
+3. Procure **Guition Essential**, abra e clique em **Baixar**.
+4. Reinicie o Home Assistant (**Configurações** > **Sistema** > botão de energia > **Reiniciar o Home Assistant**).
+5. Em **Configurações** > **Dispositivos e serviços** > **Adicionar integração**, procure **Guition Essential** e
+   confirme.
 
-```sh
-mkdir -p /config/esphome/guition-essential
-cd /config/esphome/guition-essential
-V=v2026.12.1
-wget -O gerar_painel.py https://raw.githubusercontent.com/victorvcunha/guition-essential/$V/gerar_painel.py
-wget -O mdi_icones.json https://raw.githubusercontent.com/victorvcunha/guition-essential/$V/mdi_icones.json
-```
+Uma notificação avisa que a integração foi instalada. O blueprint **Guition Essential** já aparece em
+**Configurações** > **Automações e cenas** > **Blueprints**.
 
-Sem o Terminal, baixe os dois arquivos da página da versão no GitHub e copie para essa pasta pelo File editor ou pelo Samba.
+## 2. Configurar o painel
 
-A pasta fica dentro de `/config/esphome` para que o Device Builder enxergue a interface gerada. Arquivos em subpastas não
-aparecem como dispositivos no Device Builder.
+1. Em **Blueprints**, clique em **Guition Essential** e crie uma automação.
+2. Em **Painel**, dê o **Nome do dispositivo** (letras minúsculas, números e hífens, como `painel-sala`) e o **Nome no
+   Home Assistant**.
+3. Preencha as páginas de botões, o Resumo, o Protetor de tela e as Configurações Avançadas, e salve.
 
-## 2. Criar o comando que o blueprint chama
-
-No `configuration.yaml`:
-
-```yaml
-shell_command:
-  guition_essential_gerar: "python3 /config/esphome/guition-essential/gerar_painel.py --config-b64 {{ config }} --saida {{ saida }}"
-```
-
-Reinicie o Home Assistant (**Configurações** > **Sistema** > botão de energia > **Reiniciar o Home Assistant**). Recarregar
-o YAML não basta para criar um `shell_command` novo.
-
-## 3. Importar o blueprint e gerar a interface
-
-1. Em **Configurações** > **Automações e cenas** > **Blueprints** > **Importar blueprint**, use o endereço:
-
-   ```text
-   https://github.com/victorvcunha/guition-essential/blob/v2026.12.1/blueprints/guition_essential.yaml
-   ```
-
-2. Crie uma automação a partir do blueprint **Guition Essential**.
-3. Em **Painel**, confira o **Arquivo da interface**:
-   `/config/esphome/guition-essential/interruptor-1-quarto-principal.yaml`. Use um arquivo por painel.
-4. Preencha as páginas de botões, o Resumo, o Protetor de tela e as Configurações Avançadas, e salve.
-5. Uma notificação avisa que a interface foi gerada, ou mostra o erro (uma entidade que não existe, por exemplo).
-
-A interface precisa existir antes do passo 5: o arquivo do dispositivo a inclui, e o Device Builder recusa a configuração
-sem ela.
+Ao salvar, a integração gera o painel e cria o dispositivo no ESPHome Device Builder, com uma chave da API própria. Uma
+notificação avisa quando o painel foi criado, ou mostra o erro (uma entidade que não existe, por exemplo).
 
 > [!IMPORTANT]
-> Crie **uma automação por painel**, cada uma com o seu arquivo da interface.
+> Crie **uma automação por painel**, cada uma com o seu nome de dispositivo.
 
-## 4. Segredos
-
-No Device Builder, clique em **Secrets** (no alto, à direita) e confira estas chaves (o exemplo está em
-`secrets.example.yaml`):
-
-```yaml
-wifi_ssid: "minha-rede"
-wifi_password: "minha-senha"
-interruptor-1-do-quarto-principal-api-key: "..."   # chave da API e da OTA, uma por painel
-ha_url: "http://192.168.0.10:8123"                 # endereço do HA, sem barra no fim (para as capas dos álbuns)
-```
-
-A chave da API pode ser a que o Device Builder cria no passo 5, ou uma nova, gerada com `openssl rand -base64 32`.
-
-## 5. Criar o dispositivo no Device Builder
-
-1. Clique em **+ New Device**, dê o nome do painel (`interruptor-1-quarto-principal`), escolha **ESP32-S3** e clique em
-   **Skip**.
-2. Clique em **Edit** no dispositivo criado. Se quiser usar a chave que ele gerou, copie o valor de `key:` da seção `api:` para os
-   segredos.
-3. Apague todo o conteúdo e cole o arquivo do dispositivo (o mesmo de `exemplos/dispositivo.yaml`), trocando os nomes:
-
-   ```yaml
-   substitutions:
-     name: interruptor-1-quarto-principal          # nome do dispositivo (o mesmo do passo 1)
-     friendly_name: Interruptor 1 Quarto Principal # nome que aparece no Home Assistant
-     api_key: !secret interruptor-1-do-quarto-principal-api-key
-     wifi_ssid: !secret wifi_ssid
-     wifi_password: !secret wifi_password
-     ha_url: !secret ha_url
-
-   packages:
-     base:
-       url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.1
-       refresh: 1d
-       files:
-         - esphome/guition_essential.yaml
-     interface: !include guition-essential/interruptor-1-quarto-principal.yaml
-   ```
-
-   O caminho do `!include` é o **Arquivo da interface** do blueprint, relativo a `/config/esphome`.
-4. Clique em **Save** e depois em **Validate**, que deve terminar com "Configuration is valid".
-
-O que você escrever abaixo de `packages:` se junta ao pacote e vale mais que ele: é o lugar das personalizações (outro
-nível de log, um sensor a mais...).
-
-## 6. Primeira gravação (pelo cabo)
+## 3. Primeira gravação (pelo cabo)
 
 1. Ligue a placa ao computador pelo USB-C, fora da parede.
-2. No Device Builder, abra o menu de três pontos do painel, escolha **Install** e depois **Manual download** >
-   **Factory format**. O firmware é compilado (a primeira vez demora alguns minutos) e baixado no computador.
+2. No ESPHome Device Builder, o painel já aparece com o nome que você deu. Abra o menu de três pontos dele, escolha
+   **Install** e depois **Manual download** > **Factory format**. O firmware é compilado (a primeira vez demora alguns
+   minutos) e baixado no computador.
 3. Abra o [ESPHome Web](https://web.esphome.io/) no Chrome ou no Edge, clique em **Connect**, escolha a porta da placa e
    instale o arquivo baixado.
    Se a porta não aparecer, desligue o cabo e ligue de novo segurando o botão **BOOT** da placa.
-4. Depois da gravação, a placa reinicia e entra na rede Wi-Fi dos segredos.
+4. Depois da gravação, a placa reinicia e entra no Wi-Fi.
 
 Se o Device Builder parar a compilação com "Killed signal ... cc1plus", faltou memória no HA: veja
 [Pouca memória para compilar](#pouca-memória-para-compilar).
 
-## 7. Integrar ao Home Assistant
+## 4. Integrar ao Home Assistant
 
-1. O HA normalmente descobre o painel sozinho e mostra uma notificação. Se não descobrir, adicione pela integração
-   **ESPHome** com o nome ou o IP do painel, e a chave da API.
+1. O HA normalmente descobre o painel sozinho e mostra uma notificação; confirme. Se não descobrir, adicione pela
+   integração **ESPHome** com o nome ou o IP do painel. A chave da API está no arquivo do painel no Device Builder
+   (`api_key`).
 2. Na página do dispositivo (**Configurações** > **Dispositivos e serviços** > **ESPHome**), em **Configurar**, ative
    **Permitir que o dispositivo execute ações do Home Assistant**. Sem isso, os botões não acionam nada.
 
@@ -141,45 +73,78 @@ Pronto: o painel mostra a primeira página de botões.
 
 ## Mudar as entidades
 
-1. Abra a automação do blueprint, mude o que quiser e salve. A notificação avisa que a interface mudou.
-2. No Device Builder, clique em **Install** no painel (**Wirelessly**).
+1. Abra a automação do painel, mude o que quiser e salve. A notificação avisa que o painel foi gerado de novo.
+2. No Device Builder, clique em **Install** > **Wirelessly** no painel.
 
-Para gerar de novo sem mudar nada (depois de atualizar o gerador, por exemplo), use **Executar ações** na automação.
+Para gerar de novo sem mudar nada, use **Executar ações** na automação.
 
-## Atualizar o Guition Essential
+## Atualizar
 
-As três partes mudam juntas, sempre para a mesma versão:
+1. O **Marketplace** avisa quando há uma versão nova da integração. Atualize e reinicie o Home Assistant.
+2. Depois de reiniciar, a integração atualiza o blueprint e a versão do pacote remoto nos arquivos dos painéis, e gera
+   os painéis de novo. Uma notificação avisa quando terminar.
+3. No Device Builder, clique em **Install** > **Wirelessly** em cada painel.
 
-1. **Gerador:** repita os comandos do passo 1 com a versão nova (`V=v2026.12.2`, por exemplo).
-2. **Blueprint:** em **Blueprints**, abra o menu do Guition Essential e escolha **Reimportar blueprint** (se a versão nova
-   mudou o blueprint, as notas da versão avisam).
-3. **Pacote base:** no arquivo do dispositivo, troque `ref: v2026.12.1` pela versão nova e salve.
-4. **Interface:** na automação, use **Executar ações**, para gerar a interface com o gerador novo.
-5. No Device Builder, clique em **Install** > **Wirelessly**.
+## Painel de uma versão anterior
 
-Se o gerador e o `ref:` forem de versões diferentes, a compilação para com uma mensagem clara
-("a interface foi gerada para a versão ..."), em vez de gravar um firmware quebrado.
+Se o painel já existia antes da integração, o arquivo dele no Device Builder é de outro formato, e a integração não mexe
+nele. A notificação avisa isso ao salvar a automação. Para passar para o formato novo:
 
-Para seguir sempre a versão mais nova, sem trocar o `ref:` a cada vez, use `ref: main`. Nesse caso, atualize o gerador
-também a partir de `main`, e o `refresh: 1d` faz o Device Builder baixar o pacote de novo uma vez por dia.
+1. No blueprint, use o mesmo **Nome do dispositivo** que o painel tem no Device Builder.
+2. No Device Builder, clique em **Edit** no painel e troque o conteúdo pelo modelo abaixo (o mesmo de
+   `exemplos/dispositivo.yaml`). Mantenha a sua chave da API: assim o Home Assistant continua reconhecendo o painel.
+
+   ```yaml
+   substitutions:
+     name: interruptor-1-quarto-principal          # nome do dispositivo (o mesmo do blueprint)
+     friendly_name: Interruptor 1 Quarto Principal # nome que aparece no Home Assistant
+     api_key: !secret interruptor-1-do-quarto-principal-api-key   # a sua chave da API
+     wifi_ssid: !secret wifi_ssid
+     wifi_password: !secret wifi_password
+     ha_url: !secret ha_url                        # ex.: http://192.168.0.10:8123 (sem barra no fim), para as capas
+
+   packages:
+     base:
+       url: https://github.com/victorvcunha/guition-essential
+       ref: v2026.12.2  # versão do Guition Essential (a integração atualiza)
+       refresh: 1d
+       files:
+         - esphome/guition_essential.yaml
+     interface: !include guition-essential/interruptor-1-quarto-principal.yaml
+   ```
+
+   Mantenha o comentário da linha do `ref:`: é por ele que a integração sabe que pode atualizar a versão.
+3. Salve a automação de novo (ou use **Executar ações**) e clique em **Install** > **Wirelessly**.
+
+Se você tinha instalado a versão 2026.12.1 pelo caminho manual, apague também o `shell_command.guition_essential_gerar`
+do `configuration.yaml` e a pasta `/config/esphome/guition-essential/gerar_painel.py` (a integração não usa mais).
+
+## Personalizar
+
+O que você escrever no fim do arquivo do painel no Device Builder (abaixo de `packages:`) se junta aos pacotes e vale
+mais que eles: outro nível de log, um sensor a mais... A integração só mexe na linha do `ref:`.
 
 ## Problemas comuns
 
-### "Configuration is invalid" com um `!include` que não existe
-
-A interface ainda não foi gerada, ou o caminho do `!include` não bate com o **Arquivo da interface** do blueprint. Salve a
-automação (ou use **Executar ações**) e confira o caminho.
-
 ### A notificação não aparece ao salvar a automação
 
-- Confira se o `shell_command.guition_essential_gerar` existe (**Ferramentas de desenvolvedor** > **Ações**). Se não existir,
-  reinicie o HA.
-- Abra o rastreamento da automação: a resposta do comando mostra a saída do gerador.
+- Confira se a integração está instalada e configurada (**Dispositivos e serviços** > **Guition Essential**).
+- Abra o rastreamento da automação: a resposta da ação `guition_essential.gerar` mostra a saída do gerador.
+
+### "Configuration is invalid" no Device Builder
+
+- **Um `!include` que não existe:** a interface ainda não foi gerada. Salve a automação ou use **Executar ações**.
+- **`wifi_ssid` ou `wifi_password` não encontrados:** crie as duas chaves em **Secrets**, no Device Builder.
+- **`ha_url` não encontrado:** num painel de antes, crie a chave em **Secrets** com o endereço do HA, sem barra no fim.
+
+### "a interface foi gerada para a versão ..."
+
+O gerador e o pacote remoto ficaram em versões diferentes (a linha do `ref:` foi mudada à mão, ou perdeu o comentário).
+Coloque no `ref:` a versão da integração (em **Dispositivos e serviços** > **Guition Essential**) e gere o painel de novo.
 
 ### Pouca memória para compilar
 
-A otimização `PERF` usa uns 3–4 GB de RAM ao compilar. Se o HA tem menos, acrescente ao arquivo do dispositivo, abaixo de
-`packages:`:
+A otimização `PERF` usa uns 3–4 GB de RAM ao compilar. Se o HA tem menos, acrescente ao fim do arquivo do painel:
 
 ```yaml
 esp32:
@@ -190,4 +155,4 @@ esp32:
 
 ### Os botões não fazem nada
 
-Ative **Permitir que o dispositivo execute ações do Home Assistant** (passo 7).
+Ative **Permitir que o dispositivo execute ações do Home Assistant** (passo 4).

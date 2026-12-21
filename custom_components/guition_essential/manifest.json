@@ -1,0 +1,14 @@
+{
+  "domain": "guition_essential",
+  "name": "Guition Essential",
+  "codeowners": ["@victorvcunha"],
+  "config_flow": true,
+  "dependencies": ["automation", "persistent_notification"],
+  "documentation": "https://github.com/victorvcunha/guition-essential/blob/main/docs/instalacao.md",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/victorvcunha/guition-essential/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "2026.12.2"
+}

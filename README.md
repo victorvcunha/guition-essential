@@ -2,11 +2,13 @@
 
 Painel de parede para o Home Assistant feito em **ESPHome + LVGL**, para a placa **Guition ESP32-4848S040C_I**: ESP32-S3, tela de 4" 480×480 ST7701S e touch capacitivo GT911.
 
-As entidades são escolhidas num **blueprint do Home Assistant**, que funciona como formulário: ao salvar a automação, o HA roda o gerador (`gerar_painel.py`) e grava a interface do painel na pasta do **ESPHome Device Builder**. O arquivo do dispositivo junta essa interface a um **pacote remoto** com o hardware, a rede e as fontes, baixado deste repositório. Assim, uma atualização muda só a versão do pacote e o gerador, e o arquivo do dispositivo, com as suas chaves, fica como está.
+Instale a **integração Guition Essential pelo Marketplace** do Home Assistant. Ela traz um **blueprint**, que funciona como formulário: ao salvar a automação, a integração gera a interface do painel e cria o dispositivo no **ESPHome Device Builder**, onde ele é instalado com um clique. O firmware junta essa interface a um **pacote remoto** com o hardware, a rede e as fontes, baixado deste repositório. Quando a integração é atualizada pelo Marketplace, o blueprint, o gerador e a versão do pacote remoto mudam juntos.
 
 ## Começar
 
 - [Instalação](docs/instalacao.md): do zero até o painel funcionando, e como atualizar.
+
+Resumo: no **Marketplace**, adicione `https://github.com/victorvcunha/guition-essential` como repositório personalizado (tipo Integração), baixe o Guition Essential, reinicie e adicione a integração. Crie uma automação a partir do blueprint **Guition Essential**, salve, e instale o painel pelo Device Builder (pelo cabo USB-C na primeira vez).
 - [Plano do blueprint](docs/plano-blueprint.md): decisões, etapas e o que ainda falta.
 
 ## Telas
@@ -58,26 +60,28 @@ Do NSPanel ficaram de fora só as entidades de hardware que a placa não tem (re
 
 | Arquivo | O que é |
 | :- | :- |
+| `custom_components/guition_essential/` | **A integração**, que o Marketplace instala: a ação `guition_essential.gerar`, o gerador (`gerar_painel.py`), os ícones (`mdi_icones.json`) e o blueprint |
 | `esphome/guition_essential.yaml` | **Pacote base** (remoto): hardware, rede, fontes e as entidades fixas. O mesmo para todos os painéis. Gerado |
 | `painel-quarto-principal.yaml` | **Interface** do painel de exemplo: páginas, sensores e scripts das entidades. Gerado |
-| `exemplos/dispositivo.yaml` | Arquivo do dispositivo para o Device Builder: substituições e os dois pacotes |
+| `exemplos/dispositivo.yaml` | Modelo do arquivo do dispositivo (a integração cria um igual) |
 | `dispositivo-local.yaml` | O mesmo, com o pacote base local: é o que o CI valida e compila |
-| `gerar_painel.py` | Gera a interface (e, no repositório, o pacote base). Só usa a biblioteca padrão do Python |
-| `mdi_icones.json` | Nome → código dos ícones MDI, extraído da fonte que o ESPHome baixa |
-| `blueprints/guition_essential.yaml` | O blueprint (formulário). Gerado pelo `gerar_blueprint.py` |
+| `gerar_painel.py` | Atalho para o gerador da integração, para usar no repositório |
+| `gerar_blueprint.py` | Gera o blueprint, dentro da integração |
 | `config/quarto-principal.json` | A configuração do painel de exemplo, no formato que o blueprint manda |
+| `hacs.json` | Dados do repositório para o Marketplace |
 
 ## Sem o Home Assistant
 
-1. Edite `config/quarto-principal.json` (mesmo formato que o blueprint manda; qualquer ícone de `mdi_icones.json`).
+1. Edite `config/quarto-principal.json` (mesmo formato que o blueprint manda; qualquer ícone de `custom_components/guition_essential/mdi_icones.json`).
 2. Gere com `python3 gerar_painel.py` (ou `--config outro.json --saida outro.yaml`).
 3. Copie `secrets.example.yaml` para `secrets.yaml`, preencha, e compile e instale o `dispositivo-local.yaml` com o ESPHome.
 
 ## Mudando o código
 
-- `gerar_painel.py` gera a interface e o pacote base; `gerar_blueprint.py` gera o blueprint. Nenhum arquivo gerado é editado à mão, e o CI confere se batem com os geradores.
+- O gerador fica em `custom_components/guition_essential/gerar_painel.py` (o `gerar_painel.py` da raiz é um atalho). Ele gera a interface e o pacote base; `gerar_blueprint.py` gera o blueprint. Nenhum arquivo gerado é editado à mão, e o CI confere se batem com os geradores.
+- O gerador roda dentro do HA, como subprocesso da integração, então só usa a biblioteca padrão do Python. O que mexe em arquivos na integração fica em `arquivos.py`, sem nada do HA, para poder ser testado fora dele.
 - O que não depende das entidades vai para o pacote base: o gerador separa as duas partes (`SECOES_BASE`), e o pacote tem de sair igual para qualquer configuração.
-- **Versão:** `VERSAO` no gerador. Ao compilar, a interface confere se o pacote base é da mesma versão. Uma versão nova pede uma tag `vAAAA.MM.N` no GitHub, que é o `ref:` do pacote remoto.
+- **Versão:** `VERSAO` no gerador e `version` no `manifest.json` da integração, sempre iguais (o CI confere). Ao compilar, a interface confere se o pacote base é da mesma versão. Uma versão nova pede uma tag `vAAAA.MM.N` e uma release no GitHub: a tag é o `ref:` do pacote remoto, e o Marketplace oferece as releases como atualizações.
 
 ## Detalhes técnicos
 

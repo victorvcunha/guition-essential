@@ -46,6 +46,12 @@ interface (páginas, sensores e scripts) é gerada pelo blueprint para cada pain
 dispositivo só tem as substituições (nome, chaves, Wi-Fi, endereço do HA) e os dois pacotes, e o gerador não toca mais
 nele. Um `static_assert` na interface confere se o pacote base é da mesma versão. Instalação e atualização: `docs/instalacao.md`.
 
+**Integração (21/12/2026, versão 2026.12.2):** o `shell_command`, a cópia do gerador e a importação do blueprint saíram. A
+integração `guition_essential`, instalada pelo Marketplace, traz o gerador e o blueprint, oferece a ação `guition_essential.gerar`
+(que o blueprint chama) e, na primeira vez, cria o arquivo do dispositivo no Device Builder com uma chave da API nova e o
+endereço do HA. Ao iniciar depois de uma atualização, ela instala o blueprint novo, troca o `ref:` dos arquivos marcados e
+recarrega as automações, o que gera os painéis de novo. O blueprint agora filtra o evento dos botões pelo nome do painel.
+
 **Etapa 1, conferências feitas:** com `config/quarto-principal.json`, o YAML gerado é idêntico, byte a byte, ao das listas fixas
 de antes. O template do blueprint foi renderizado no HA com os campos do painel de hoje, e a configuração resultante gera um YAML
 válido no `esphome config` (muda só os IDs, derivados da posição, e o que veio do HA quando o campo ficou vazio). Falta testar no
