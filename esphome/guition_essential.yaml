@@ -1,4 +1,4 @@
-# Guition Essential 2026.12.3: pacote base (Guition ESP32-4848S040C_I, 4", 480x480, ST7701S + GT911, sem relés)
+# Guition Essential 2026.12.4: pacote base (Guition ESP32-4848S040C_I, 4", 480x480, ST7701S + GT911, sem relés)
 # Hardware, rede, fontes e as entidades fixas. Não depende das entidades do painel: é o mesmo para todos.
 # Usado como pacote remoto (packages > url) pelo arquivo do dispositivo, junto com a interface gerada pelo blueprint.
 # Substituições que o arquivo do dispositivo define: name, friendly_name, api_key, wifi_ssid, wifi_password, ha_url.
@@ -40,6 +40,7 @@ substitutions:
   ic_config: "\U000F0493"    # cog
   ic_tempo: "\U000F051B"     # timer-outline
   ic_brilho: "\U000F00DF"    # brightness-6
+  ic_base: "\U000F0F9C"      # home-import-outline
 
 esphome:
   name: ${name}
@@ -47,7 +48,7 @@ esphome:
   comment: Guition Essential
   project:
     name: victorvcunha.guition-essential
-    version: 2026.12.3
+    version: 2026.12.4
 
 esp32:
   variant: esp32s3
@@ -291,24 +292,32 @@ time:
 # ---------------------------------------------------------------------------
 font:
   - file: "gfonts://Roboto"
-    id: roboto_13
-    size: 13
-    glyphsets: [GF_Latin_Core]
-  - file: "gfonts://Roboto"
     id: roboto_15
     size: 15
     glyphsets: [GF_Latin_Core]
   - file: "gfonts://Roboto"
-    id: roboto_20
-    size: 20
-    glyphsets: [GF_Latin_Core]
-  - file: "gfonts://Roboto@500"
     id: roboto_17
     size: 17
     glyphsets: [GF_Latin_Core]
-  - file: "gfonts://Roboto@500"
+  - file: "gfonts://Roboto"
+    id: roboto_18
+    size: 18
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto"
     id: roboto_24
     size: 24
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto@500"
+    id: roboto_m17
+    size: 17
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto@500"
+    id: roboto_m20
+    size: 20
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto@500"
+    id: roboto_m28
+    size: 28
     glyphsets: [GF_Latin_Core]
   - file:
       type: web
@@ -316,7 +325,7 @@ font:
     id: mdi_48
     size: 48
     glyphs: ["${ic_play}", "${ic_pause}", "${ic_prox}", "${ic_ant}", "${ic_vol_mais}", "${ic_vol_menos}",
-             "${ic_subir}", "${ic_parar}", "${ic_descer}", "${ic_mais}", "${ic_menos}"]
+             "${ic_subir}", "${ic_parar}", "${ic_descer}", "${ic_mais}", "${ic_menos}", "${ic_base}"]
   - file: "gfonts://Roboto@500"
     id: roboto_72
     size: 72

@@ -106,7 +106,7 @@ nele. A notificação avisa isso ao salvar a automação. Para passar para o for
    packages:
      base:
        url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.3  # versão do Guition Essential (a integração atualiza)
+       ref: v2026.12.4  # versão do Guition Essential (a integração atualiza)
        refresh: 1d
        files:
          - esphome/guition_essential.yaml

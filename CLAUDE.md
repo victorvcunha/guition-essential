@@ -30,12 +30,18 @@ Painel ESPHome/LVGL do Quarto Principal (suíte) do Victor, numa Guition ESP32-4
 
 ## Paleta (compartilhada com o NSPanel Essential)
 
-- Fundo `#0B1426`.
+- Fundo `#000000` (constante `FUNDO` no gerador).
 - Card `#16233D` com borda `#2A3A5C`; ligado `#1B2D4D` com borda ciano `#3BC9F5`.
 - Ícone ligado âmbar `#FFC94D`, desligado `#7E8BA3`.
 - Texto `#E6ECF5` e `#B8C4D8`; alerta `#FFB020`.
 
+## Fontes
+
+- O usuário não gosta de fontes pequenas. Texto em 17, 18, 24 e 20/28 medium; o nome do botão (17 medium) e a área (15) ficam como estão, por escolha dele.
+
 ## Ideias pendentes
+
+- Deixados para depois (vindos do NSPanel Essential): timer, alarme, umidificador, inclinação e bateria da persiana, faixa aquecer/resfriar do ar.
 
 - Animação entre as páginas: ainda pode ficar mais fluida.
 - Ícone de temperatura, se a placa ganhar sensor.

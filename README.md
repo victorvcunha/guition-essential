@@ -13,26 +13,31 @@ Resumo: no **Marketplace**, adicione `https://github.com/victorvcunha/guition-es
 
 ## Telas
 
-- **Páginas de botões:** até 4 páginas de 4×3 (as vazias ficam fora da navegação). Qualquer entidade e qualquer ícone MDI.
-  - **Luzes:** arco de brilho, ícone, estado, nome e área. Nos detalhes, roda de cores (só nas luzes com cor), barra de brilho e 6 temperaturas de cor prontas.
-  - **Mídia:** título e artista, controles (habilitados conforme o aparelho), volume e a capa do álbum de fundo.
-  - **Ar-condicionado:** temperatura, modos, ventilação e oscilação.
+- **Páginas de botões:** até 4 páginas de 4×3 (as vazias ficam fora da navegação), com pontinhos no rodapé mostrando a página aberta. Uma linha com menos botões se divide entre eles: um ocupa a linha toda, dois ficam com metade cada. Qualquer entidade e qualquer ícone MDI. Sem nome no blueprint, o botão usa o nome da entidade sem o nome da área, que já aparece embaixo ("Luz Principal da Suíte Principal" vira "Luz Principal").
+  - **Luzes:** arco de brilho, ícone, estado, nome e área. Nos detalhes, roda de cores (só nas luzes com cor), barra de brilho, 6 temperaturas de cor prontas e o botão de efeitos (nas luzes que têm).
+  - **Mídia:** título e artista, controles, volume e a capa do álbum de fundo. O que o aparelho não suporta fica apagado.
+  - **Ar-condicionado:** temperatura, modos, ventilação e oscilação, em fileiras que ocupam a largura toda. Aceita vários aparelhos; nas Configurações Avançadas do blueprint dá para escolher os modos mostrados em cada um.
   - **Persiana:** abrir, parar e fechar, barra de posição e posições prontas (0/25/50/75/100%).
-  - **Outros domínios** (interruptor, ventilador, cena, script, botão, fechadura, aspirador, sensores...): mostram o estado em português e, quando dá, alternam com um toque.
+  - **Ventilador:** ligar, oscilação, modo (lista com os modos do aparelho), barra de velocidade e velocidades prontas.
+  - **Aspirador:** estado, bateria, iniciar/pausar, parar e voltar para a base.
+  - **Aquecedor de água:** temperatura alvo, modos e ligar/desligar.
+  - **Interruptor, botão, cena e script:** um card grande que alterna ou aciona com um toque.
+  - **Outros domínios** (fechadura, sensores...): mostram o estado em português e, quando dá, alternam com um toque.
   - **Comportamento do toque:** o toque simples abre os detalhes ou alterna; o toque duplo faz o oposto. Um botão com **ação personalizada** avisa o HA quando é tocado (evento `esphome.guition_essential`), e a automação do blueprint executa a ação.
-- **Resumo:** relógio, data e uma grade 3×3 com 9 cards livres. Cada card mostra o estado em português (porta "Aberta" em âmbar, persiana "Aberta 40%", ar "Frio  23°", sensor com a unidade). Uma entidade `weather` mostra a condição com o ícone do tempo e a temperatura. O toque alterna o que pode ser alternado ou executa a ação personalizada do card.
+- **Resumo:** relógio, data e uma grade 3×3 com 9 cards livres (uma linha com menos cards se divide entre eles). Cada card mostra o estado em português (porta "Aberta" em âmbar, persiana "Aberta 40%", ar "Resfriar  23°", sensor com a unidade), e o **destaque** de cada um é configurável (automático, em uso, alerta ou nunca). Uma entidade `weather` mostra a condição com o ícone do tempo e a temperatura. O toque abre os detalhes da entidade (opção por card), executa a ação personalizada ou alterna.
+- **Previsão do tempo:** aberta pelo card do tempo no Resumo, mostra 5 dias (deslize para os lados para trocar o dia): condição, máxima e mínima, chance e volume de chuva e vento. A automação do blueprint busca a previsão quando o painel pede (ao ligar, a cada 30 minutos e ao abrir a página).
 - **Protetor de tela:** depois do "Timeout Sleep", relógio grande, data, temperatura (se houver um sensor no blueprint) e até 4 linhas de sensores. O bloco muda de lugar a cada minuto, para não marcar a tela. Um toque acorda o painel na página de "Wake-up page". Os sensores de acordar (presença, movimento, porta) acordam o painel e não o deixam esmaecer nem dormir enquanto estiverem ligados.
 - **Configurações:** brilho da tela e tempo para dormir ("Display Brightness" e "Timeout Sleep").
 
-**Navegação:** deslize para os lados troca as páginas de botões, em loop. Deslize para baixo abre o Resumo; para cima, volta.
+**Navegação:** deslize para os lados troca as páginas de botões, em loop. Deslize para baixo abre o Resumo; para cima, volta. No Resumo, deslizar para os lados leva à página principal, escolhida no blueprint.
 
 **Tempos sem toque** (como no NSPanel Essential; 0 = nunca):
 
-- **Timeout Page:** volta à página principal (a primeira página de botões).
+- **Timeout Page:** volta à página principal (escolhida no blueprint; por padrão, a primeira página de botões).
 - **Timeout Dimming:** esmaece a tela para o brilho "Dimdown". Um toque volta ao brilho normal.
 - **Timeout Sleep:** abre o protetor de tela, no brilho "Sleep" (0 = apagada).
 
-**Limites que ainda existem:** no máximo um ar-condicionado e uma persiana, e pelo menos uma luz. O gerador recusa uma configuração fora disso com uma mensagem clara.
+**Limites que ainda existem:** no máximo uma persiana, e pelo menos uma luz. O gerador recusa uma configuração fora disso com uma mensagem clara.
 
 ## Entidades no Home Assistant
 
@@ -47,7 +52,7 @@ Os nomes são os mesmos do NSPanel Essential, para que as entidades dos dois pai
 | Timeout Dimming | number (config) | Segundos sem toque até esmaecer |
 | Timeout Sleep | number (config) | Segundos sem toque até abrir o protetor de tela |
 | Wake-up page | select (config) | Página ao acordar: `buttonpage01` a `buttonpage04` (as que existem) ou `resumo` |
-| Current Page | sensor | Página aberta: `buttonpage01` a `buttonpage04`, `resumo`, `luz`, `midia`, `ar`, `persiana`, `configuracoes`, ou `screensaver` |
+| Current Page | sensor | Página aberta: `buttonpage01` a `buttonpage04`, `resumo`, `previsao`, `luz`, `midia`, `ar`, `persiana`, `ventilador`, `aspirador`, `aquecedor`, `interruptor`, `configuracoes`, ou `screensaver` |
 | Detailed Entity | sensor | `entity_id` aberto nos detalhes (vazio fora deles) |
 | Device Name | sensor (diagnóstico) | Nome do painel no formato das ações `esphome.*` |
 | Version - Firmware | sensor (diagnóstico) | Versão do firmware (`VERSAO` no gerador) |
@@ -88,6 +93,7 @@ Do NSPanel ficaram de fora só as entidades de hardware que a placa não tem (re
 - ESPHome **2026.11.3** (ESP-IDF 5.5, LVGL 9). O CI valida e compila com essa versão a cada push.
 - Tela: `mipi_rgb`, modelo `GUITION-4848S040`, `rotation: 90` (cabo para baixo); touch calibrado de 0 a 479, com `mirror_x` e `mirror_y`.
 - Desempenho: CPU a 240 MHz e `compiler_optimization: PERF`. A compilação precisa de uns 3–4 GB de RAM livres; com menos, use `SIZE`. `flash_chip: boya`.
+- Visual: fundo preto (`#000000`) e fontes Roboto de 17 a 28 px no texto (o nome e a área do botão ficam em 17 e 15), além dos números grandes.
 - Ícones: Material Design Icons; os fixos estão nas substituições `ic_*` do pacote base, e os da configuração nas `icm_*` da interface.
 
 ## Licença

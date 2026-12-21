@@ -16,7 +16,9 @@ CARDS = 9
 # Atributos lidos de cada entidade na hora de gerar (o que não existir vai como null)
 ATRIBUTOS = ["supported_color_modes", "min_color_temp_kelvin", "max_color_temp_kelvin", "supported_features",
              "device_class", "hvac_modes", "fan_modes", "swing_modes", "min_temp", "max_temp", "unit_of_measurement",
-             "temperature_unit"]
+             "temperature_unit", "effect_list", "preset_modes", "operation_list"]
+AR_MAX = 3   # aparelhos de ar com modos escolhidos nas Configurações Avançadas
+AR_MODOS = [("auto", "Automático"), ("cool", "Resfriar"), ("dry", "Secar"), ("fan_only", "Ventilar"), ("heat", "Aquecer")]
 
 out = []
 w = out.append
@@ -57,12 +59,34 @@ blueprint:
           description: O nome do dispositivo no Home Assistant (só vale quando a integração cria o dispositivo).
           default: Painel Guition
           selector:
-            text:""")
+            text:
+        principal:
+          name: Página principal
+          description: >-
+            Onde o painel começa e para onde volta depois do "Timeout Page". Deslizar para o lado no Resumo também leva
+            a ela. Uma página de botões vazia não vale: fica a primeira que tiver botões.
+          default: buttonpage01
+          selector:
+            select:
+              options:
+                - label: Página de botões 1
+                  value: buttonpage01
+                - label: Página de botões 2
+                  value: buttonpage02
+                - label: Página de botões 3
+                  value: buttonpage03
+                - label: Página de botões 4
+                  value: buttonpage04
+                - label: Resumo
+                  value: resumo""")
 
-DESC_PAGINA = ("Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e "
-               "ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os "
-               "detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma "
-               "luz em alguma página.")
+DESC_PAGINA = ("Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Uma linha com menos botões se "
+               "divide entre eles (um ocupa a linha toda, dois ficam com metade cada). Qualquer entidade; área e ícone "
+               "vazios usam os da entidade, e o nome vazio usa o da entidade sem o nome da área (“Luz Principal da "
+               "Suíte” vira “Luz Principal”). A ação personalizada substitui o toque simples (o toque duplo abre "
+               "os detalhes, se a entidade tiver). Têm detalhes: luzes, mídia, ar-condicionado, persiana (no máximo uma), "
+               "ventilador, aspirador, aquecedor de água, interruptores, botões, cenas e scripts. É preciso pelo menos "
+               "uma luz em alguma página.")
 for p in range(1, PAGINAS + 1):
     w(f"""    pagina_{p}:
       name: Página de botões {p}
@@ -103,8 +127,9 @@ w("""    resumo:
       icon: mdi:view-grid-outline
       description: >-
         Grade de 3×3: os cards 1 a 3 são a primeira linha. Cada card mostra o estado da entidade em português; uma
-        entidade weather mostra a condição do tempo com o ícone e a temperatura. O toque alterna o que pode ser alternado
-        (luz, persiana, ar, mídia, interruptor...), ou executa a ação personalizada, se houver.
+        entidade weather mostra a condição do tempo com o ícone e a temperatura, e o toque abre a previsão de 5 dias. O
+        toque abre os detalhes (se a entidade tiver e o card permitir), executa a ação personalizada ou alterna o que
+        pode ser alternado (luz, persiana, ar, mídia, interruptor...). Uma linha com menos cards se divide entre eles.
       collapsed: true
       input:""")
 for c in range(1, CARDS + 1):
@@ -123,6 +148,29 @@ for c in range(1, CARDS + 1):
           default: ""
           selector:
             icon:
+        card_{c}_destaque:
+          name: "Card {c}: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_{c}_detalhes:
+          name: "Card {c}: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_{c}_acao:
           name: "Card {c}: ação personalizada"
           default: []
@@ -196,8 +244,28 @@ w("""    avancadas:
                 - label: Abrir detalhes
                   value: detalhes
                 - label: Alternar (ligar/desligar)
-                  value: alternar
-
+                  value: alternar""")
+for n in range(1, AR_MAX + 1):
+    w(f"""        ar_{n}_entidade:
+          name: "Ar-condicionado {n}"
+          description: Opcional. Um ar-condicionado dos botões, para escolher os modos que a página dele mostra.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: climate
+        ar_{n}_modos:
+          name: "Ar-condicionado {n}: modos"
+          description: Os modos mostrados (os que o aparelho não tiver ficam de fora). Nenhum marcado, todos.
+          default: []
+          selector:
+            select:
+              multiple: true
+              options:""")
+    for v, nome in AR_MODOS:
+        w(f"""                - label: {nome}
+                  value: {v}""")
+w("""
 mode: queued
 max: 10
 
@@ -213,17 +281,29 @@ triggers:
       tipo: botao
       painel: !input dispositivo
     id: botao
+  # O painel pede a previsão de 5 dias (ao ligar, a cada 30 minutos e ao abrir a página da previsão)
+  - trigger: event
+    event_type: esphome.guition_essential
+    event_data:
+      tipo: previsao
+      painel: !input dispositivo
+    id: previsao
 
 variables:
   titulo: !input titulo
   dispositivo: !input dispositivo
   nome_amigavel: !input nome_amigavel
+  principal: !input principal
   toque: !input toque
   pt_temperatura: !input pt_temperatura
   pt_acordar: !input pt_acordar
   pt_cor_relogio: !input pt_cor_relogio
   pt_cor_fundo: !input pt_cor_fundo
   pt_linhas:""")
+w("  ares:")
+for n in range(1, AR_MAX + 1):
+    w(f"""    - entidade: !input ar_{n}_entidade
+      modos: !input ar_{n}_modos""")
 for n in range(1, 5):
     w(f"""    - entidade: !input pt_linha_{n}_entidade
       nome: !input pt_linha_{n}_nome""")
@@ -241,20 +321,24 @@ for c in range(1, CARDS + 1):
     w(f"""    - entidade: !input card_{c}_entidade
       nome: !input card_{c}_nome
       icone: !input card_{c}_icone
+      destaque: !input card_{c}_destaque
+      detalhes: !input card_{c}_detalhes
       acao: !input card_{c}_acao""")
 
 attrs = ", ".join(f"{a}=state_attr(b.entidade, '{a}')" for a in ATRIBUTOS)
 attrs_c = attrs.replace("b.entidade", "c.entidade")
 w("""  configuracao: >-
-    {%- set ns = namespace(paginas=[], pagina=[], resumo=[], linhas=[]) -%}
+    {%- set ns = namespace(paginas=[], pagina=[], resumo=[], linhas=[], ares=[]) -%}
     {%- for pagina in [pagina_1, pagina_2, pagina_3, pagina_4] -%}
       {%- set ns.pagina = [] -%}
       {%- for b in pagina -%}
         {%- if b.entidade -%}
           {%- set ns.pagina = ns.pagina + [dict(
                 entidade=b.entidade,
-                nome=b.nome or state_attr(b.entidade, 'friendly_name') or '',
+                nome=b.nome or '',
+                nome_ha=state_attr(b.entidade, 'friendly_name') or '',
                 area=b.area or area_name(b.entidade) or '',
+                area_ha=area_name(b.entidade) or '',
                 icone=b.icone or '',
                 acao=(b.acao | count > 0) if b.acao else false,
                 atributos=dict(""" + attrs + """))] -%}
@@ -270,10 +354,18 @@ w("""  configuracao: >-
               entidade=c.entidade,
               nome=c.nome or state_attr(c.entidade, 'friendly_name') or '',
               icone=c.icone or '',
+              destaque=c.destaque or 'auto',
+              detalhes=c.detalhes is not false,
               acao=(c.acao | count > 0) if c.acao else false,
               atributos=dict(""" + attrs_c + """))] -%}
       {%- else -%}
         {%- set ns.resumo = ns.resumo + [none] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- for a in ares -%}
+      {%- if a.entidade -%}
+        {%- set ns.ares = ns.ares + [dict(entidade=a.entidade,
+              modos=a.modos if a.modos is list else ([a.modos] if a.modos else []))] -%}
       {%- endif -%}
     {%- endfor -%}
     {%- set ns.linhas = [] -%}
@@ -297,11 +389,37 @@ w("""  configuracao: >-
           acordar=pt_acordar if pt_acordar is list else ([pt_acordar] if pt_acordar else []),
           cor_relogio=pt_cor_relogio,
           cor_fundo=pt_cor_fundo) -%}
-    {{ dict(versao=1, titulo=titulo, paginas=ns.paginas, resumo=ns.resumo, protetor=protetor, avancadas=dict(toque=toque))
-       | to_json }}
+    {{ dict(versao=1, titulo=titulo, principal=principal, paginas=ns.paginas, resumo=ns.resumo, protetor=protetor,
+            avancadas=dict(toque=toque, ares=ns.ares)) | to_json }}
 
 actions:
   - choose:
+      - conditions:
+          - condition: trigger
+            id: previsao
+        sequence:
+          - action: weather.get_forecasts
+            target:
+              entity_id: "{{ trigger.event.data.entidade }}"
+            data:
+              type: daily
+            response_variable: resposta
+            continue_on_error: true
+          - variables:
+              dias: "{{ ((resposta or {}).get(trigger.event.data.entidade) or {}).get('forecast', [])[:5] }}"
+          - condition: template
+            value_template: "{{ dias | count > 0 }}"
+          - action: "esphome.{{ dispositivo | replace('-', '_') }}_previsao"
+            continue_on_error: true
+            data:
+              datas: "{{ dias | map(attribute='datetime') | map('as_datetime') | map('as_local') | map('string') | map('truncate', 10, true, '') | list }}"
+              condicoes: "{{ dias | map(attribute='condition') | map('default', '', true) | list }}"
+              maximas: "{{ dias | map(attribute='temperature', default=-999) | map('float', -999) | list }}"
+              minimas: "{{ dias | map(attribute='templow', default=-999) | map('float', -999) | list }}"
+              chuva: "{{ dias | map(attribute='precipitation_probability', default=-999) | map('float', -999) | list }}"
+              mm: "{{ dias | map(attribute='precipitation', default=-999) | map('float', -999) | list }}"
+              vento: "{{ dias | map(attribute='wind_speed', default=-999) | map('float', -999) | list }}"
+              unidade_vento: "{{ state_attr(trigger.event.data.entidade, 'wind_speed_unit') or 'km/h' }}"
       - conditions:
           - condition: trigger
             id: botao

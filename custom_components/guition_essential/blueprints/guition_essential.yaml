@@ -35,10 +35,29 @@ blueprint:
           default: Painel Guition
           selector:
             text:
+        principal:
+          name: Página principal
+          description: >-
+            Onde o painel começa e para onde volta depois do "Timeout Page". Deslizar para o lado no Resumo também leva
+            a ela. Uma página de botões vazia não vale: fica a primeira que tiver botões.
+          default: buttonpage01
+          selector:
+            select:
+              options:
+                - label: Página de botões 1
+                  value: buttonpage01
+                - label: Página de botões 2
+                  value: buttonpage02
+                - label: Página de botões 3
+                  value: buttonpage03
+                - label: Página de botões 4
+                  value: buttonpage04
+                - label: Resumo
+                  value: resumo
     pagina_1:
       name: Página de botões 1
       icon: mdi:numeric-1-box-outline
-      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Uma linha com menos botões se divide entre eles (um ocupa a linha toda, dois ficam com metade cada). Qualquer entidade; área e ícone vazios usam os da entidade, e o nome vazio usa o da entidade sem o nome da área (“Luz Principal da Suíte” vira “Luz Principal”). A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Têm detalhes: luzes, mídia, ar-condicionado, persiana (no máximo uma), ventilador, aspirador, aquecedor de água, interruptores, botões, cenas e scripts. É preciso pelo menos uma luz em alguma página."
       collapsed: true
       input:
         p1_b1_entidade:
@@ -344,7 +363,7 @@ blueprint:
     pagina_2:
       name: Página de botões 2
       icon: mdi:numeric-2-box-outline
-      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Uma linha com menos botões se divide entre eles (um ocupa a linha toda, dois ficam com metade cada). Qualquer entidade; área e ícone vazios usam os da entidade, e o nome vazio usa o da entidade sem o nome da área (“Luz Principal da Suíte” vira “Luz Principal”). A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Têm detalhes: luzes, mídia, ar-condicionado, persiana (no máximo uma), ventilador, aspirador, aquecedor de água, interruptores, botões, cenas e scripts. É preciso pelo menos uma luz em alguma página."
       collapsed: true
       input:
         p2_b1_entidade:
@@ -650,7 +669,7 @@ blueprint:
     pagina_3:
       name: Página de botões 3
       icon: mdi:numeric-3-box-outline
-      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Uma linha com menos botões se divide entre eles (um ocupa a linha toda, dois ficam com metade cada). Qualquer entidade; área e ícone vazios usam os da entidade, e o nome vazio usa o da entidade sem o nome da área (“Luz Principal da Suíte” vira “Luz Principal”). A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Têm detalhes: luzes, mídia, ar-condicionado, persiana (no máximo uma), ventilador, aspirador, aquecedor de água, interruptores, botões, cenas e scripts. É preciso pelo menos uma luz em alguma página."
       collapsed: true
       input:
         p3_b1_entidade:
@@ -956,7 +975,7 @@ blueprint:
     pagina_4:
       name: Página de botões 4
       icon: mdi:numeric-4-box-outline
-      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Qualquer entidade; nome, área e ícone vazios usam os da entidade. A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Por enquanto, no máximo um ar-condicionado e uma persiana, e pelo menos uma luz em alguma página."
+      description: "Grade de 4 colunas e 3 linhas: os botões 1 a 4 são a primeira linha. Uma linha com menos botões se divide entre eles (um ocupa a linha toda, dois ficam com metade cada). Qualquer entidade; área e ícone vazios usam os da entidade, e o nome vazio usa o da entidade sem o nome da área (“Luz Principal da Suíte” vira “Luz Principal”). A ação personalizada substitui o toque simples (o toque duplo abre os detalhes, se a entidade tiver). Têm detalhes: luzes, mídia, ar-condicionado, persiana (no máximo uma), ventilador, aspirador, aquecedor de água, interruptores, botões, cenas e scripts. É preciso pelo menos uma luz em alguma página."
       collapsed: true
       input:
         p4_b1_entidade:
@@ -1264,8 +1283,9 @@ blueprint:
       icon: mdi:view-grid-outline
       description: >-
         Grade de 3×3: os cards 1 a 3 são a primeira linha. Cada card mostra o estado da entidade em português; uma
-        entidade weather mostra a condição do tempo com o ícone e a temperatura. O toque alterna o que pode ser alternado
-        (luz, persiana, ar, mídia, interruptor...), ou executa a ação personalizada, se houver.
+        entidade weather mostra a condição do tempo com o ícone e a temperatura, e o toque abre a previsão de 5 dias. O
+        toque abre os detalhes (se a entidade tiver e o card permitir), executa a ação personalizada ou alterna o que
+        pode ser alternado (luz, persiana, ar, mídia, interruptor...). Uma linha com menos cards se divide entre eles.
       collapsed: true
       input:
         card_1_entidade:
@@ -1283,6 +1303,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_1_destaque:
+          name: "Card 1: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_1_detalhes:
+          name: "Card 1: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_1_acao:
           name: "Card 1: ação personalizada"
           default: []
@@ -1303,6 +1346,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_2_destaque:
+          name: "Card 2: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_2_detalhes:
+          name: "Card 2: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_2_acao:
           name: "Card 2: ação personalizada"
           default: []
@@ -1323,6 +1389,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_3_destaque:
+          name: "Card 3: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_3_detalhes:
+          name: "Card 3: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_3_acao:
           name: "Card 3: ação personalizada"
           default: []
@@ -1343,6 +1432,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_4_destaque:
+          name: "Card 4: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_4_detalhes:
+          name: "Card 4: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_4_acao:
           name: "Card 4: ação personalizada"
           default: []
@@ -1363,6 +1475,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_5_destaque:
+          name: "Card 5: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_5_detalhes:
+          name: "Card 5: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_5_acao:
           name: "Card 5: ação personalizada"
           default: []
@@ -1383,6 +1518,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_6_destaque:
+          name: "Card 6: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_6_detalhes:
+          name: "Card 6: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_6_acao:
           name: "Card 6: ação personalizada"
           default: []
@@ -1403,6 +1561,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_7_destaque:
+          name: "Card 7: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_7_detalhes:
+          name: "Card 7: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_7_acao:
           name: "Card 7: ação personalizada"
           default: []
@@ -1423,6 +1604,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_8_destaque:
+          name: "Card 8: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_8_detalhes:
+          name: "Card 8: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_8_acao:
           name: "Card 8: ação personalizada"
           default: []
@@ -1443,6 +1647,29 @@ blueprint:
           default: ""
           selector:
             icon:
+        card_9_destaque:
+          name: "Card 9: destaque"
+          description: Quando o card fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
+        card_9_detalhes:
+          name: "Card 9: tocar abre os detalhes"
+          description: >-
+            Se a entidade tem detalhes no painel (ou é o tempo, que abre a previsão de 5 dias), o toque os abre.
+            Desligado, o toque alterna a entidade.
+          default: true
+          selector:
+            boolean:
         card_9_acao:
           name: "Card 9: ação personalizada"
           default: []
@@ -1547,6 +1774,84 @@ blueprint:
                   value: detalhes
                 - label: Alternar (ligar/desligar)
                   value: alternar
+        ar_1_entidade:
+          name: "Ar-condicionado 1"
+          description: Opcional. Um ar-condicionado dos botões, para escolher os modos que a página dele mostra.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: climate
+        ar_1_modos:
+          name: "Ar-condicionado 1: modos"
+          description: Os modos mostrados (os que o aparelho não tiver ficam de fora). Nenhum marcado, todos.
+          default: []
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Automático
+                  value: auto
+                - label: Resfriar
+                  value: cool
+                - label: Secar
+                  value: dry
+                - label: Ventilar
+                  value: fan_only
+                - label: Aquecer
+                  value: heat
+        ar_2_entidade:
+          name: "Ar-condicionado 2"
+          description: Opcional. Um ar-condicionado dos botões, para escolher os modos que a página dele mostra.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: climate
+        ar_2_modos:
+          name: "Ar-condicionado 2: modos"
+          description: Os modos mostrados (os que o aparelho não tiver ficam de fora). Nenhum marcado, todos.
+          default: []
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Automático
+                  value: auto
+                - label: Resfriar
+                  value: cool
+                - label: Secar
+                  value: dry
+                - label: Ventilar
+                  value: fan_only
+                - label: Aquecer
+                  value: heat
+        ar_3_entidade:
+          name: "Ar-condicionado 3"
+          description: Opcional. Um ar-condicionado dos botões, para escolher os modos que a página dele mostra.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: climate
+        ar_3_modos:
+          name: "Ar-condicionado 3: modos"
+          description: Os modos mostrados (os que o aparelho não tiver ficam de fora). Nenhum marcado, todos.
+          default: []
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Automático
+                  value: auto
+                - label: Resfriar
+                  value: cool
+                - label: Secar
+                  value: dry
+                - label: Ventilar
+                  value: fan_only
+                - label: Aquecer
+                  value: heat
 
 mode: queued
 max: 10
@@ -1563,17 +1868,32 @@ triggers:
       tipo: botao
       painel: !input dispositivo
     id: botao
+  # O painel pede a previsão de 5 dias (ao ligar, a cada 30 minutos e ao abrir a página da previsão)
+  - trigger: event
+    event_type: esphome.guition_essential
+    event_data:
+      tipo: previsao
+      painel: !input dispositivo
+    id: previsao
 
 variables:
   titulo: !input titulo
   dispositivo: !input dispositivo
   nome_amigavel: !input nome_amigavel
+  principal: !input principal
   toque: !input toque
   pt_temperatura: !input pt_temperatura
   pt_acordar: !input pt_acordar
   pt_cor_relogio: !input pt_cor_relogio
   pt_cor_fundo: !input pt_cor_fundo
   pt_linhas:
+  ares:
+    - entidade: !input ar_1_entidade
+      modos: !input ar_1_modos
+    - entidade: !input ar_2_entidade
+      modos: !input ar_2_modos
+    - entidade: !input ar_3_entidade
+      modos: !input ar_3_modos
     - entidade: !input pt_linha_1_entidade
       nome: !input pt_linha_1_nome
     - entidade: !input pt_linha_2_entidade
@@ -1830,52 +2150,72 @@ variables:
     - entidade: !input card_1_entidade
       nome: !input card_1_nome
       icone: !input card_1_icone
+      destaque: !input card_1_destaque
+      detalhes: !input card_1_detalhes
       acao: !input card_1_acao
     - entidade: !input card_2_entidade
       nome: !input card_2_nome
       icone: !input card_2_icone
+      destaque: !input card_2_destaque
+      detalhes: !input card_2_detalhes
       acao: !input card_2_acao
     - entidade: !input card_3_entidade
       nome: !input card_3_nome
       icone: !input card_3_icone
+      destaque: !input card_3_destaque
+      detalhes: !input card_3_detalhes
       acao: !input card_3_acao
     - entidade: !input card_4_entidade
       nome: !input card_4_nome
       icone: !input card_4_icone
+      destaque: !input card_4_destaque
+      detalhes: !input card_4_detalhes
       acao: !input card_4_acao
     - entidade: !input card_5_entidade
       nome: !input card_5_nome
       icone: !input card_5_icone
+      destaque: !input card_5_destaque
+      detalhes: !input card_5_detalhes
       acao: !input card_5_acao
     - entidade: !input card_6_entidade
       nome: !input card_6_nome
       icone: !input card_6_icone
+      destaque: !input card_6_destaque
+      detalhes: !input card_6_detalhes
       acao: !input card_6_acao
     - entidade: !input card_7_entidade
       nome: !input card_7_nome
       icone: !input card_7_icone
+      destaque: !input card_7_destaque
+      detalhes: !input card_7_detalhes
       acao: !input card_7_acao
     - entidade: !input card_8_entidade
       nome: !input card_8_nome
       icone: !input card_8_icone
+      destaque: !input card_8_destaque
+      detalhes: !input card_8_detalhes
       acao: !input card_8_acao
     - entidade: !input card_9_entidade
       nome: !input card_9_nome
       icone: !input card_9_icone
+      destaque: !input card_9_destaque
+      detalhes: !input card_9_detalhes
       acao: !input card_9_acao
   configuracao: >-
-    {%- set ns = namespace(paginas=[], pagina=[], resumo=[], linhas=[]) -%}
+    {%- set ns = namespace(paginas=[], pagina=[], resumo=[], linhas=[], ares=[]) -%}
     {%- for pagina in [pagina_1, pagina_2, pagina_3, pagina_4] -%}
       {%- set ns.pagina = [] -%}
       {%- for b in pagina -%}
         {%- if b.entidade -%}
           {%- set ns.pagina = ns.pagina + [dict(
                 entidade=b.entidade,
-                nome=b.nome or state_attr(b.entidade, 'friendly_name') or '',
+                nome=b.nome or '',
+                nome_ha=state_attr(b.entidade, 'friendly_name') or '',
                 area=b.area or area_name(b.entidade) or '',
+                area_ha=area_name(b.entidade) or '',
                 icone=b.icone or '',
                 acao=(b.acao | count > 0) if b.acao else false,
-                atributos=dict(supported_color_modes=state_attr(b.entidade, 'supported_color_modes'), min_color_temp_kelvin=state_attr(b.entidade, 'min_color_temp_kelvin'), max_color_temp_kelvin=state_attr(b.entidade, 'max_color_temp_kelvin'), supported_features=state_attr(b.entidade, 'supported_features'), device_class=state_attr(b.entidade, 'device_class'), hvac_modes=state_attr(b.entidade, 'hvac_modes'), fan_modes=state_attr(b.entidade, 'fan_modes'), swing_modes=state_attr(b.entidade, 'swing_modes'), min_temp=state_attr(b.entidade, 'min_temp'), max_temp=state_attr(b.entidade, 'max_temp'), unit_of_measurement=state_attr(b.entidade, 'unit_of_measurement'), temperature_unit=state_attr(b.entidade, 'temperature_unit')))] -%}
+                atributos=dict(supported_color_modes=state_attr(b.entidade, 'supported_color_modes'), min_color_temp_kelvin=state_attr(b.entidade, 'min_color_temp_kelvin'), max_color_temp_kelvin=state_attr(b.entidade, 'max_color_temp_kelvin'), supported_features=state_attr(b.entidade, 'supported_features'), device_class=state_attr(b.entidade, 'device_class'), hvac_modes=state_attr(b.entidade, 'hvac_modes'), fan_modes=state_attr(b.entidade, 'fan_modes'), swing_modes=state_attr(b.entidade, 'swing_modes'), min_temp=state_attr(b.entidade, 'min_temp'), max_temp=state_attr(b.entidade, 'max_temp'), unit_of_measurement=state_attr(b.entidade, 'unit_of_measurement'), temperature_unit=state_attr(b.entidade, 'temperature_unit'), effect_list=state_attr(b.entidade, 'effect_list'), preset_modes=state_attr(b.entidade, 'preset_modes'), operation_list=state_attr(b.entidade, 'operation_list')))] -%}
         {%- else -%}
           {%- set ns.pagina = ns.pagina + [none] -%}
         {%- endif -%}
@@ -1888,10 +2228,18 @@ variables:
               entidade=c.entidade,
               nome=c.nome or state_attr(c.entidade, 'friendly_name') or '',
               icone=c.icone or '',
+              destaque=c.destaque or 'auto',
+              detalhes=c.detalhes is not false,
               acao=(c.acao | count > 0) if c.acao else false,
-              atributos=dict(supported_color_modes=state_attr(c.entidade, 'supported_color_modes'), min_color_temp_kelvin=state_attr(c.entidade, 'min_color_temp_kelvin'), max_color_temp_kelvin=state_attr(c.entidade, 'max_color_temp_kelvin'), supported_features=state_attr(c.entidade, 'supported_features'), device_class=state_attr(c.entidade, 'device_class'), hvac_modes=state_attr(c.entidade, 'hvac_modes'), fan_modes=state_attr(c.entidade, 'fan_modes'), swing_modes=state_attr(c.entidade, 'swing_modes'), min_temp=state_attr(c.entidade, 'min_temp'), max_temp=state_attr(c.entidade, 'max_temp'), unit_of_measurement=state_attr(c.entidade, 'unit_of_measurement'), temperature_unit=state_attr(c.entidade, 'temperature_unit')))] -%}
+              atributos=dict(supported_color_modes=state_attr(c.entidade, 'supported_color_modes'), min_color_temp_kelvin=state_attr(c.entidade, 'min_color_temp_kelvin'), max_color_temp_kelvin=state_attr(c.entidade, 'max_color_temp_kelvin'), supported_features=state_attr(c.entidade, 'supported_features'), device_class=state_attr(c.entidade, 'device_class'), hvac_modes=state_attr(c.entidade, 'hvac_modes'), fan_modes=state_attr(c.entidade, 'fan_modes'), swing_modes=state_attr(c.entidade, 'swing_modes'), min_temp=state_attr(c.entidade, 'min_temp'), max_temp=state_attr(c.entidade, 'max_temp'), unit_of_measurement=state_attr(c.entidade, 'unit_of_measurement'), temperature_unit=state_attr(c.entidade, 'temperature_unit'), effect_list=state_attr(c.entidade, 'effect_list'), preset_modes=state_attr(c.entidade, 'preset_modes'), operation_list=state_attr(c.entidade, 'operation_list')))] -%}
       {%- else -%}
         {%- set ns.resumo = ns.resumo + [none] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- for a in ares -%}
+      {%- if a.entidade -%}
+        {%- set ns.ares = ns.ares + [dict(entidade=a.entidade,
+              modos=a.modos if a.modos is list else ([a.modos] if a.modos else []))] -%}
       {%- endif -%}
     {%- endfor -%}
     {%- set ns.linhas = [] -%}
@@ -1915,11 +2263,37 @@ variables:
           acordar=pt_acordar if pt_acordar is list else ([pt_acordar] if pt_acordar else []),
           cor_relogio=pt_cor_relogio,
           cor_fundo=pt_cor_fundo) -%}
-    {{ dict(versao=1, titulo=titulo, paginas=ns.paginas, resumo=ns.resumo, protetor=protetor, avancadas=dict(toque=toque))
-       | to_json }}
+    {{ dict(versao=1, titulo=titulo, principal=principal, paginas=ns.paginas, resumo=ns.resumo, protetor=protetor,
+            avancadas=dict(toque=toque, ares=ns.ares)) | to_json }}
 
 actions:
   - choose:
+      - conditions:
+          - condition: trigger
+            id: previsao
+        sequence:
+          - action: weather.get_forecasts
+            target:
+              entity_id: "{{ trigger.event.data.entidade }}"
+            data:
+              type: daily
+            response_variable: resposta
+            continue_on_error: true
+          - variables:
+              dias: "{{ ((resposta or {}).get(trigger.event.data.entidade) or {}).get('forecast', [])[:5] }}"
+          - condition: template
+            value_template: "{{ dias | count > 0 }}"
+          - action: "esphome.{{ dispositivo | replace('-', '_') }}_previsao"
+            continue_on_error: true
+            data:
+              datas: "{{ dias | map(attribute='datetime') | map('as_datetime') | map('as_local') | map('string') | map('truncate', 10, true, '') | list }}"
+              condicoes: "{{ dias | map(attribute='condition') | map('default', '', true) | list }}"
+              maximas: "{{ dias | map(attribute='temperature', default=-999) | map('float', -999) | list }}"
+              minimas: "{{ dias | map(attribute='templow', default=-999) | map('float', -999) | list }}"
+              chuva: "{{ dias | map(attribute='precipitation_probability', default=-999) | map('float', -999) | list }}"
+              mm: "{{ dias | map(attribute='precipitation', default=-999) | map('float', -999) | list }}"
+              vento: "{{ dias | map(attribute='wind_speed', default=-999) | map('float', -999) | list }}"
+              unidade_vento: "{{ state_attr(trigger.event.data.entidade, 'wind_speed_unit') or 'km/h' }}"
       - conditions:
           - condition: trigger
             id: botao
