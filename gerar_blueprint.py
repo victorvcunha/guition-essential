@@ -300,13 +300,13 @@ variables:
   pt_cor_relogio: !input pt_cor_relogio
   pt_cor_fundo: !input pt_cor_fundo
   pt_linhas:""")
+for n in range(1, 5):
+    w(f"""    - entidade: !input pt_linha_{n}_entidade
+      nome: !input pt_linha_{n}_nome""")
 w("  ares:")
 for n in range(1, AR_MAX + 1):
     w(f"""    - entidade: !input ar_{n}_entidade
       modos: !input ar_{n}_modos""")
-for n in range(1, 5):
-    w(f"""    - entidade: !input pt_linha_{n}_entidade
-      nome: !input pt_linha_{n}_nome""")
 for p in range(1, PAGINAS + 1):
     w(f"  pagina_{p}:")
     for b in range(1, BOTOES + 1):

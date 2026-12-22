@@ -1887,13 +1887,6 @@ variables:
   pt_cor_relogio: !input pt_cor_relogio
   pt_cor_fundo: !input pt_cor_fundo
   pt_linhas:
-  ares:
-    - entidade: !input ar_1_entidade
-      modos: !input ar_1_modos
-    - entidade: !input ar_2_entidade
-      modos: !input ar_2_modos
-    - entidade: !input ar_3_entidade
-      modos: !input ar_3_modos
     - entidade: !input pt_linha_1_entidade
       nome: !input pt_linha_1_nome
     - entidade: !input pt_linha_2_entidade
@@ -1902,6 +1895,13 @@ variables:
       nome: !input pt_linha_3_nome
     - entidade: !input pt_linha_4_entidade
       nome: !input pt_linha_4_nome
+  ares:
+    - entidade: !input ar_1_entidade
+      modos: !input ar_1_modos
+    - entidade: !input ar_2_entidade
+      modos: !input ar_2_modos
+    - entidade: !input ar_3_entidade
+      modos: !input ar_3_modos
   pagina_1:
     - entidade: !input p1_b1_entidade
       nome: !input p1_b1_nome
