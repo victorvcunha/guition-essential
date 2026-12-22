@@ -13,6 +13,13 @@ Resumo: no **Marketplace**, adicione `https://github.com/victorvcunha/guition-es
 
 ## Telas
 
+| | | |
+| :-: | :-: | :-: |
+| <img src="docs/telas/botoes.png" width="240" alt="Página de botões"><br>Página de botões | <img src="docs/telas/resumo.png" width="240" alt="Resumo"><br>Resumo | <img src="docs/telas/previsao.png" width="240" alt="Previsão do tempo"><br>Previsão do tempo |
+| <img src="docs/telas/ar.png" width="240" alt="Ar-condicionado"><br>Ar-condicionado | <img src="docs/telas/ventilador.png" width="240" alt="Ventilador"><br>Ventilador | <img src="docs/telas/aspirador.png" width="240" alt="Aspirador"><br>Aspirador |
+
+As imagens são simulações das telas, feitas a partir do layout e das cores do painel. Os ícones e algumas medidas podem diferir um pouco do aparelho.
+
 - **Páginas de botões:** até 4 páginas de 4×3 (as vazias ficam fora da navegação), com pontinhos no rodapé mostrando a página aberta. Uma linha com menos botões se divide entre eles: um ocupa a linha toda, dois ficam com metade cada. Qualquer entidade e qualquer ícone MDI. Sem nome no blueprint, o botão usa o nome da entidade sem o nome da área, que já aparece embaixo ("Luz Principal da Suíte Principal" vira "Luz Principal").
   - **Luzes:** arco de brilho, ícone, estado, nome e área. Nos detalhes, roda de cores (só nas luzes com cor), barra de brilho, 6 temperaturas de cor prontas e o botão de efeitos (nas luzes que têm).
   - **Mídia:** título e artista, controles, volume e a capa do álbum de fundo. O que o aparelho não suporta fica apagado.
