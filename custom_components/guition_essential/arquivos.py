@@ -11,15 +11,23 @@ import secrets
 
 REPO = "https://github.com/victorvcunha/guition-essential"
 PASTA = os.path.dirname(os.path.abspath(__file__))
-BLUEPRINT = os.path.join(PASTA, "blueprints", "guition_essential.yaml")
+# O blueprint em português e em inglês (mesmos campos e valores; só os textos mudam)
+BLUEPRINTS = {"pt": os.path.join(PASTA, "blueprints", "guition_essential.yaml"),
+              "en": os.path.join(PASTA, "blueprints", "guition_essential_en.yaml")}
 # Comentário na linha do ref: dos arquivos de dispositivo que a integração mantém na versão dela
 MARCA_REF = "# versão do Guition Essential (a integração atualiza)"
 NOME_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$")
 
 
-def instalar_blueprint(destino: str) -> bool:
-    """Copia o blueprint da integração para blueprints/automation/guition_essential. Devolve True se mudou."""
-    with open(BLUEPRINT, encoding="utf-8") as f:
+def idioma_blueprint(idioma_ha: str | None) -> str:
+    """O idioma do blueprint para o idioma do HA: português se o HA estiver em português; senão, inglês."""
+    return "pt" if (idioma_ha or "").lower().startswith("pt") else "en"
+
+
+def instalar_blueprint(destino: str, idioma_ha: str | None = None) -> bool:
+    """Copia o blueprint da integração, no idioma do HA, para blueprints/automation/guition_essential (sempre com o
+    mesmo nome, para as automações continuarem apontando para ele). Devolve True se mudou."""
+    with open(BLUEPRINTS[idioma_blueprint(idioma_ha)], encoding="utf-8") as f:
         novo = f.read()
     if os.path.exists(destino):
         with open(destino, encoding="utf-8") as f:

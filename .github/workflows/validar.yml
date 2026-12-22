@@ -16,7 +16,7 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar ESPHome
-        run: pip install "esphome==2026.11.3"
+        run: pip install "esphome==2026.12.2"
 
       - name: O YAML gerado está atualizado?
         run: |
@@ -24,11 +24,12 @@ jobs:
           git diff --exit-code painel-quarto-principal.yaml esphome/guition_essential.yaml || {
             echo "::error::painel-quarto-principal.yaml ou esphome/guition_essential.yaml não batem com o gerar_painel.py — rode o gerador e faça commit"; exit 1; }
 
-      - name: O blueprint gerado está atualizado?
+      - name: Os blueprints gerados (português e inglês) estão atualizados?
         run: |
           python gerar_blueprint.py
-          git diff --exit-code custom_components/guition_essential/blueprints/guition_essential.yaml || {
-            echo "::error::o blueprint não bate com o gerar_blueprint.py — rode o gerador e faça commit"; exit 1; }
+          git add -N custom_components/guition_essential/blueprints
+          git diff --exit-code custom_components/guition_essential/blueprints || {
+            echo "::error::os blueprints não batem com o gerar_blueprint.py — rode o gerador e faça commit"; exit 1; }
 
       - name: A versão da integração bate com a do gerador?
         run: |
@@ -58,6 +59,20 @@ jobs:
 
       - name: Compilar
         run: esphome compile dispositivo-local.yaml
+
+      - name: Painel em inglês (gerar, conferir o pacote base, validar e compilar)
+        run: |
+          python - <<'EOF'
+          import json
+          c = json.load(open("config/quarto-principal.json", encoding="utf-8"))
+          c["idioma"] = "en"
+          json.dump(c, open("/tmp/painel-en.json", "w", encoding="utf-8"), ensure_ascii=False)
+          EOF
+          python gerar_painel.py --config /tmp/painel-en.json --saida painel-quarto-principal.yaml --base /tmp/base-en.yaml
+          cmp /tmp/base-en.yaml esphome/guition_essential.yaml || {
+            echo "::error::o pacote base mudou com o idioma: ele tem de sair igual para qualquer configuração"; exit 1; }
+          esphome config dispositivo-local.yaml > /dev/null
+          esphome compile dispositivo-local.yaml
 
   integracao:
     runs-on: ubuntu-latest

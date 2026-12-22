@@ -1,13 +1,13 @@
 # Guition Essential: contexto para o Claude Code
 
-Painel ESPHome/LVGL do Quarto Principal (suíte) do Victor, numa Guition ESP32-4848S040C_I sem base de relés. Interface e documentação em português.
+Painel ESPHome/LVGL do Quarto Principal (suíte) do Victor, numa Guition ESP32-4848S040C_I sem base de relés. A tela, o blueprint e as notificações existem em português e em inglês; a documentação tem o inglês como idioma principal (`README.md`, `docs/installation.md`) e a versão em português (`README.pt-BR.md`, `docs/instalacao.md`). O código, os comentários e as notas internas ficam em português.
 
 ## Regras
 
 - **Nunca edite à mão o `painel-quarto-principal.yaml` (interface) nem o `esphome/guition_essential.yaml` (pacote base, remoto).** Os dois são gerados pelo `gerar_painel.py`. Mude o gerador, rode `python3 gerar_painel.py` e faça commit de tudo. O CI falha se não baterem com o gerador.
 - **Base x interface:** o que não depende das entidades vai para o pacote base (`SECOES_BASE` no gerador), que tem de sair igual para qualquer configuração. O arquivo do dispositivo (`exemplos/dispositivo.yaml` no HA, `dispositivo-local.yaml` no repositório) define as substituições e junta os dois pacotes. Uma versão nova (`VERSAO`) pede uma tag `vAAAA.MM.N`; a interface confere a versão do pacote base ao compilar.
 - **As entidades vêm da configuração**, não do código: do blueprint no HA ou de `config/quarto-principal.json` (o que o CI usa). Esse JSON reproduz o painel de hoje.
-- **Nunca edite o blueprint à mão** (`custom_components/guition_essential/blueprints/guition_essential.yaml`). Ele é gerado pelo `gerar_blueprint.py`; rode e faça commit dos dois.
+- **Nunca edite os blueprints à mão** (`custom_components/guition_essential/blueprints/guition_essential.yaml`, em português, e `guition_essential_en.yaml`, em inglês). Os dois saem do `gerar_blueprint.py`, com os textos lado a lado em `L("pt", "en")` e os mesmos campos e valores; rode e faça commit de tudo. A integração instala o do idioma do HA (português se o HA estiver em português; senão, inglês), sempre com o nome `guition_essential.yaml`.
 - **A integração** (`custom_components/guition_essential/`) é o que o Marketplace (o HACS incorporado ao HA) instala: o gerador, os ícones e o blueprint ficam dentro dela. O `gerar_painel.py` da raiz é só um atalho. `VERSAO` no gerador e `version` no `manifest.json` andam juntos.
 - O gerador roda também dentro do HA (subprocesso da ação `guition_essential.gerar`), então só pode usar a biblioteca padrão do Python.
 - **Ícones:** `custom_components/guition_essential/mdi_icones.json` (nome → código) foi extraído da própria fonte `materialdesignicons-webfont.ttf` que o ESPHome baixa. Se a fonte ganhar ícones novos, extraia de novo.
@@ -27,6 +27,16 @@ Painel ESPHome/LVGL do Quarto Principal (suíte) do Victor, numa Guition ESP32-4
 - **Roda de cores:** o `color_picker` é ajustado no `on_boot` (roda em 100%, segundo filho escondido, fundo transparente).
 - **Compilar no Windows:** a pasta do projeto fica no OneDrive, que trava e some com arquivos da `.esphome` no meio da build ("Acesso negado", cabeçalhos que não existem). Compile com `$env:ESPHOME_DATA_DIR='C:\eb'` (caminho curto, fora do OneDrive) e `$env:ESPHOME_ESP_IDF_PREFIX='C:\eidf'`, pelo PowerShell.
 - **Logger:** `level: WARN`, e `homeassistant.sensor: ERROR`, porque o HA manda "None" para o brilho e a temperatura de luz apagada.
+
+## Idiomas (português e inglês)
+
+- **Textos da tela** ficam em `custom_components/guition_essential/textos.json` (`pt` e `en`, mesmas chaves e mesma ordem). No gerador, use `T("chave")` (texto), `cq(...)` (literal entre aspas para C++/YAML) e as tabelas de `TX`; não escreva texto visível direto no código. O português tem de sair idêntico ao de antes.
+- Relógio: 24 h em português, 12 h com AM/PM em inglês.
+- Documentação do projeto e do GitHub: o inglês é o idioma principal (o README que abre por padrão); o português fica como versão traduzida. Na tradução, revise se o texto está atualizado.
+- Ao mudar a documentação, mude as duas versões juntas (`README.md` e `README.pt-BR.md`, `docs/installation.md` e `docs/instalacao.md`).
+- As notificações da integração ficam em `MENSAGENS`, no `__init__.py` (`pt` e `en`). A integração e o blueprint escolhem o idioma pelo do HA: português se ele começar com `pt`; senão, inglês.
+- O CI também gera, valida e compila o painel em inglês, e confere se o pacote base sai igual.
+- Os nomes das entidades no HA continuam em inglês, como no NSPanel.
 
 ## Paleta (compartilhada com o NSPanel Essential)
 

@@ -2002,7 +2002,7 @@ blueprint:
       name: Resumo
       icon: mdi:view-grid-outline
       description: >-
-        Grade de 3×3: os cards 1 a 3 são a primeira linha. Cada card mostra o estado da entidade em português; uma
+        Grade de 3×3: os cards 1 a 3 são a primeira linha. Cada card mostra o estado da entidade no idioma do painel; uma
         entidade weather mostra a condição do tempo com o ícone e a temperatura, e o toque abre a previsão de 5 dias. O
         toque abre os detalhes (se a entidade tiver e o card permitir), executa a ação personalizada ou alterna o que
         pode ser alternado (luz, persiana, ar, mídia, interruptor...). Uma linha com menos cards se divide entre eles.
@@ -2481,6 +2481,21 @@ blueprint:
       icon: mdi:cog-outline
       collapsed: true
       input:
+        idioma:
+          name: Idioma do painel
+          description: >-
+            Idioma dos textos da tela (botões, detalhes, Resumo, previsão e protetor de tela), dos números e do relógio
+            (24 h em português, 12 h com AM/PM em inglês). Os nomes e as áreas escritos aqui aparecem como estão.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: Idioma do Home Assistant
+                  value: auto
+                - label: Português
+                  value: pt
+                - label: English
+                  value: en
         toque:
           name: Comportamento do toque
           description: >-
@@ -2602,6 +2617,7 @@ variables:
   nome_amigavel: !input nome_amigavel
   principal: !input principal
   toque: !input toque
+  idioma: !input idioma
   pt_temperatura: !input pt_temperatura
   pt_acordar: !input pt_acordar
   pt_cor_relogio: !input pt_cor_relogio
@@ -3032,7 +3048,7 @@ variables:
           acordar=pt_acordar if pt_acordar is list else ([pt_acordar] if pt_acordar else []),
           cor_relogio=pt_cor_relogio,
           cor_fundo=pt_cor_fundo) -%}
-    {{ dict(versao=1, titulo=titulo, principal=principal, paginas=ns.paginas, resumo=ns.resumo, protetor=protetor,
+    {{ dict(versao=1, idioma=idioma, titulo=titulo, principal=principal, paginas=ns.paginas, resumo=ns.resumo, protetor=protetor,
             avancadas=dict(toque=toque, ares=ns.ares)) | to_json }}
 
 actions:

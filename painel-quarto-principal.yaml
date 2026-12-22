@@ -1,4 +1,4 @@
-# Guition Essential 2026.12.6: interface do painel "Suíte Principal"
+# Guition Essential 2026.12.7: interface do painel "Suíte Principal"
 # Páginas, sensores e scripts das entidades configuradas no blueprint (ou em config/*.json).
 # - Toque: conforme "Comportamento do toque" (abrir detalhes ou alternar); o toque duplo faz o oposto
 # - Botão com ação personalizada: o toque avisa o HA (evento esphome.guition_essential), que executa a ação
@@ -30,9 +30,8 @@ esphome:
     then:
       - lambda: |-
           // a interface e o pacote base (remoto) precisam ser da mesma versão
-          static_assert(std::string_view(ESPHOME_PROJECT_VERSION) == "2026.12.6",
-                        "Guition Essential: a interface foi gerada para a versao 2026.12.6, mas o pacote base e de outra "
-                        "versao. Use o gerar_painel.py da mesma versao do ref: do pacote remoto.");
+          static_assert(std::string_view(ESPHOME_PROJECT_VERSION) == "2026.12.7",
+                        "Guition Essential: a interface foi gerada para a versao 2026.12.7, mas o pacote base e de outra versao. Use o gerar_painel.py da mesma versao do ref: do pacote remoto.");
           lv_obj_t *raiz = id(det_cor)->obj;
           lv_obj_set_style_bg_opa(raiz, LV_OPA_TRANSP, LV_PART_MAIN);
           lv_obj_set_style_border_width(raiz, 0, LV_PART_MAIN);
@@ -46,7 +45,7 @@ esphome:
           if (meio != nullptr) lv_obj_set_hidden(meio, true);
       - text_sensor.template.publish:
           id: versao_firmware
-          state: "2026.12.6"
+          state: "2026.12.7"
       - script.execute:
           id: ir_pagina
           nome: "buttonpage01"
@@ -97,8 +96,10 @@ select:
 http_request:
   timeout: 10s
 
-online_image:
-  - id: capa
+# Capa da mídia: plataforma online_image do image (a forma antiga, "online_image:", sai no ESPHome 2027.1)
+image:
+  - platform: online_image
+    id: capa
     url: ${ha_url}/
     format: AUTO
     type: RGB565
@@ -889,7 +890,7 @@ script:
           id(luz_sel) = -1;
           id(disp_sel) = -1;
           id(simp_sel) = -1;
-          id(entidade_detalhe).publish_state("");
+          if (!id(entidade_detalhe).has_state() || id(entidade_detalhe).state != std::string("")) id(entidade_detalhe).publish_state("");
       - if:
           condition:
             lambda: return id(volta_resumo);
@@ -922,7 +923,7 @@ script:
           id(disp_sel) = -1;
           id(simp_sel) = -1;
           id(volta_resumo) = false;
-          id(entidade_detalhe).publish_state("");
+          if (!id(entidade_detalhe).has_state() || id(entidade_detalhe).state != std::string("")) id(entidade_detalhe).publish_state("");
           if (nome != "resumo") {
             id(pag_grade) = 0;
             if (nome == "buttonpage01") id(pag_grade) = 0;
@@ -937,10 +938,12 @@ script:
             - script.execute: mostrar_grade
 
   # Entidade "Current Page": a página aberta, ou "screensaver" com a tela dormindo
+  # (ela e "Detailed Entity" só são publicadas quando o valor muda)
   - id: publicar_pagina
     then:
       - lambda: |-
-          id(pagina_atual).publish_state(id(dormindo) ? std::string("screensaver") : id(pagina_nome));
+          const std::string pag = id(dormindo) ? std::string("screensaver") : id(pagina_nome);
+          if (!id(pagina_atual).has_state() || id(pagina_atual).state != pag) id(pagina_atual).publish_state(pag);
 
   # Brilho conforme o estado da tela: em uso, esmaecida ou dormindo (0 = apagada)
   - id: aplicar_brilho
@@ -975,7 +978,7 @@ script:
                 id(luz_sel) = -1;
                 id(disp_sel) = -1;
                 id(simp_sel) = -1;
-                id(entidade_detalhe).publish_state("");
+                if (!id(entidade_detalhe).has_state() || id(entidade_detalhe).state != std::string("")) id(entidade_detalhe).publish_state("");
             - lvgl.page.show: { id: pagina_protetor, animation: FADE_IN, time: 400ms }
             - script.execute: atualizar_relogio
             - script.execute: publicar_pagina
@@ -1051,7 +1054,7 @@ script:
             else if (p_bdest[idx] == 2) p_est = p_uso ? 2 : 0;
             else if (p_bdest[idx] == 3) p_est = 0;
             lv_obj_set_state(p_btn[idx], LV_STATE_CHECKED, p_est > 0);
-            lv_obj_set_style_border_color(p_btn[idx], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+            lv_obj_set_style_border_color(p_btn[idx], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), (lv_style_selector_t) LV_PART_MAIN | LV_STATE_CHECKED);
           }
           if (id(luz_sel) == idx) id(sincronizar).execute(idx);
 
@@ -1255,6 +1258,7 @@ script:
             if (fim != e.c_str() && *fim == '\0') {
               char t[16];
               snprintf(t, sizeof(t), (fabsf(v) >= 100 || v == (float) (int) v) ? "%.0f" : "%.1f", v);
+              for (char *c = t; *c; c++) if (*c == '.') *c = ',';
               txt = t;
               positivo = v > 0;
               if (un[0] != '\0') txt += std::string(strcmp(un, "%") == 0 ? "" : " ") + un;
@@ -1326,7 +1330,7 @@ script:
             else if (p_bdest[s] == 2) p_est = p_uso ? 2 : 0;
             else if (p_bdest[s] == 3) p_est = 0;
             lv_obj_set_state(p_sbtn[s], LV_STATE_CHECKED, p_est > 0);
-            lv_obj_set_style_border_color(p_sbtn[s], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+            lv_obj_set_style_border_color(p_sbtn[s], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), (lv_style_selector_t) LV_PART_MAIN | LV_STATE_CHECKED);
           }
           lv_obj_set_style_opa(p_sbtn[s], e == "unavailable" ? LV_OPA_50 : LV_OPA_COVER, 0);
 
@@ -1466,7 +1470,7 @@ script:
             else if (p_bdest[d] == 2) p_est = p_uso ? 2 : 0;
             else if (p_bdest[d] == 3) p_est = 0;
             lv_obj_set_state(p_dbtn[d], LV_STATE_CHECKED, p_est > 0);
-            lv_obj_set_style_border_color(p_dbtn[d], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+            lv_obj_set_style_border_color(p_dbtn[d], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), (lv_style_selector_t) LV_PART_MAIN | LV_STATE_CHECKED);
           }
           if (id(disp_sel) == d) id(sinc_disp).execute(d);
 
@@ -1701,6 +1705,7 @@ script:
             if (fim != e.c_str() && *fim == '\0') {
               char t[16];
               snprintf(t, sizeof(t), (fabsf(v) >= 100 || v == (float) (int) v) ? "%.0f" : "%.1f", v);
+              for (char *c = t; *c; c++) if (*c == '.') *c = ',';
               txt = t;
               positivo = v > 0;
               if (un[0] != '\0') txt += std::string(strcmp(un, "%") == 0 ? "" : " ") + un;
@@ -1844,6 +1849,7 @@ script:
             if (fim != e.c_str() && *fim == '\0') {
               char t[16];
               snprintf(t, sizeof(t), (fabsf(v) >= 100 || v == (float) (int) v) ? "%.0f" : "%.1f", v);
+              for (char *c = t; *c; c++) if (*c == '.') *c = ',';
               txt = t;
               positivo = v > 0;
               if (un[0] != '\0') txt += std::string(strcmp(un, "%") == 0 ? "" : " ") + un;
@@ -2004,7 +2010,12 @@ script:
           const float ch = val(id(prev_chuva)), mm = val(id(prev_mm)), ve = val(id(prev_vento));
           if (ch > -900) lv_label_set_text_fmt(id(prev_chuva_txt), "%d%%", (int) lroundf(ch));
           else lv_label_set_text(id(prev_chuva_txt), "--");
-          if (mm > -900) lv_label_set_text_fmt(id(prev_mm_txt), "%.1f mm", mm);
+          if (mm > -900) {
+            char t[16];
+            snprintf(t, sizeof(t), "%.1f mm", mm);
+            for (char *c = t; *c; c++) if (*c == '.') *c = ',';
+            lv_label_set_text(id(prev_mm_txt), t);
+          }
           else lv_label_set_text(id(prev_mm_txt), "--");
           if (ve > -900) lv_label_set_text_fmt(id(prev_vento_txt), "%d %s", (int) lroundf(ve), id(prev_un_vento).c_str());
           else lv_label_set_text(id(prev_vento_txt), "--");

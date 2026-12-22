@@ -31,12 +31,19 @@ _args.add_argument("--saida", default=os.path.join(REPO, "painel-quarto-principa
                    help="arquivo da interface (a parte que depende das entidades)")
 _args.add_argument("--base", help="grava também o pacote base (hardware, rede, fontes); padrão: no repositório, "
                                   "esphome/guition_essential.yaml, e no Home Assistant (--config-b64), nada")
+_args.add_argument("--idioma-ha", default="", help="idioma do Home Assistant (para \"idioma\": \"auto\")")
 ARGS = _args.parse_args()
 
 
-def erro(msg):
-    """Erro de configuração: mensagem clara, sem traceback (aparece na notificação do HA)."""
-    print(f"Erro na configuração do painel: {msg}", file=sys.stderr)
+# Textos da tela e mensagens, por idioma (textos.json); até ler a configuração, o português
+with open(os.path.join(PASTA, "textos.json"), encoding="utf-8") as f:
+    TEXTOS = json.load(f)
+TX = TEXTOS["pt"]
+
+
+def erro(chave, **valores):
+    """Erro de configuração: mensagem clara, no idioma do painel, sem traceback (aparece na notificação do HA)."""
+    print(TX["erros"]["prefixo"] + TX["erros"][chave].format(**valores), file=sys.stderr)
     sys.exit(2)
 
 
@@ -44,12 +51,38 @@ if ARGS.config_b64:
     try:
         CONFIG = json.loads(base64.b64decode(ARGS.config_b64).decode("utf-8"))
     except ValueError as e:
-        erro(f"base64 ou JSON inválido ({e})")
+        erro("json", e=e)
 else:
     with open(ARGS.config, encoding="utf-8") as f:
         CONFIG = json.load(f)
 if CONFIG.get("versao") != 1:
-    erro(f"versão {CONFIG.get('versao')!r} da configuração; este gerador entende a versão 1")
+    erro("versao", v=repr(CONFIG.get("versao")))
+
+# Idioma do painel: T("chave") e as tabelas de nomes e formatos em TX
+IDIOMA = CONFIG.get("idioma") or "pt"
+if IDIOMA == "auto":   # "Idioma do Home Assistant": português se o HA estiver em português; senão, inglês
+    IDIOMA = "pt" if (ARGS.idioma_ha or "pt").lower().startswith("pt") else "en"
+if IDIOMA not in TEXTOS or IDIOMA.startswith("_"):
+    erro("idioma", i=repr(IDIOMA))
+TX = TEXTOS[IDIOMA]
+FMT = TX["formato"]
+
+
+def T(chave):
+    """Texto da tela no idioma do painel."""
+    return TX["ui"][chave]
+
+
+def cdec(var):
+    """C++ que troca o ponto decimal do texto var pela vírgula, nos idiomas que usam vírgula."""
+    return "" if FMT["decimal"] == "." else \
+        f"for (char *c = {var}; *c; c++) if (*c == '.') *c = '{FMT['decimal']}';"
+
+
+def cq(texto):
+    """Texto como literal entre aspas, para C++ e para o YAML."""
+    return '"' + texto.replace(chr(92), chr(92) * 2).replace('"', chr(92) + '"') + '"'
+
 
 with open(os.path.join(PASTA, "mdi_icones.json"), encoding="utf-8") as f:
     MDI = json.load(f)  # nome do ícone -> código (extraído da fonte materialdesignicons-webfont.ttf)
@@ -85,11 +118,11 @@ def cp_c(sub):
         next((c for c, k in ICONES_NOVOS.items() if k == sub), None)
     return '"' + chr(92) + "U000" + cp + '"'
 # Modos do ar que o painel sabe mostrar, na ordem dos botões: modo, ícone, nome
-AR_MODOS_CONHECIDOS = [("auto", "ic_auto", "Auto"), ("cool", "ic_frio", "Resfriar"), ("dry", "ic_seco", "Secar"),
-                       ("fan_only", "ic_vent", "Ventilar"), ("heat", "ic_quente", "Aquecer")]
-AR_FANS_CONHECIDOS = [("auto", "Auto"), ("min", "Mín"), ("low", "Baixo"), ("medium", "Médio"), ("high", "Alto"),
-                      ("max", "Máx")]
-AR_SWING_CONHECIDOS = [("off", "Parado"), ("vertical", "Vertical"), ("horizontal", "Horizontal"), ("both", "Ambos")]
+AR_MODOS_CONHECIDOS = [(m, ic, TX["ar_modos"][m]) for m, ic in
+                       (("auto", "ic_auto"), ("cool", "ic_frio"), ("dry", "ic_seco"), ("fan_only", "ic_vent"),
+                        ("heat", "ic_quente"))]
+AR_FANS_CONHECIDOS = list(TX["ar_fans"].items())    # modo de ventilação, nome (na ordem da tabela)
+AR_SWING_CONHECIDOS = list(TX["ar_swing"].items())  # modo de oscilação, nome
 # Recursos de media_player (supported_features)
 MP_VOLUME_SET, MP_PREVIOUS, MP_NEXT, MP_VOLUME_STEP = 4, 16, 32, 1024
 CORES_HA = {"hs", "xy", "rgb", "rgbw", "rgbww"}
@@ -104,7 +137,7 @@ ACAO_SIMPLES = {"switch": "homeassistant.toggle", "input_boolean": "homeassistan
 NADA, ALTERNAR, DETALHES, PERSONALIZADA = 0, 1, 2, 3
 TOQUE = (CONFIG.get("avancadas") or {}).get("toque") or "detalhes"
 if TOQUE not in ("detalhes", "alternar"):
-    erro(f"toque {TOQUE!r}: use \"detalhes\" ou \"alternar\"")
+    erro("toque", t=repr(TOQUE))
 
 
 def icone(slot):
@@ -114,19 +147,20 @@ def icone(slot):
         dc = slot["atributos"].get("device_class")
         nome = ICONE_CLASSE.get((slot["dominio"], dc)) or ICONE_DOMINIO.get(slot["dominio"], "help-circle-outline")
     if nome not in MDI:
-        erro(f"{slot['entidade']}: o ícone mdi:{nome} não existe (confira em https://pictogrammers.com/library/mdi/)")
+        erro("icone", ent=slot["entidade"], nome=nome)
     cp = MDI[nome]
     if cp in ICONES_FIXOS:
         return ICONES_FIXOS[cp]
     return ICONES_NOVOS.setdefault(cp, f"icm_{cp.lower()}")
 
 
-_LIGA_AREA = ("do", "da", "de", "dos", "das", "no", "na", "nos", "nas", "em")
+_LIGA_AREA = ("do", "da", "de", "dos", "das", "no", "na", "nos", "nas", "em", "of", "in", "at")
 
 
 def nome_sem_area(nome, areas):
     """Nome automático do botão: o nome da entidade sem o nome da área, quando a área está no começo ou no fim, e sem o
-    "do/da/de" que sobra. "Luz Principal do Banheiro Principal" (área Banheiro Principal) vira "Luz Principal"."""
+    "do/da/de" (ou "of/in/at") que sobra. "Luz Principal do Banheiro Principal" (área Banheiro Principal) vira
+    "Luz Principal"; "Bedroom Light" (área Bedroom), "Light"."""
     nome = " ".join((nome or "").split())
     for area in sorted({" ".join((a or "").split()) for a in areas if a}, key=len, reverse=True):
         baixo, a = nome.lower(), area.lower()
@@ -148,7 +182,7 @@ def nome_sem_area(nome, areas):
 
 
 if len(CONFIG.get("paginas") or []) != 4 or any(len(p) != 12 for p in CONFIG["paginas"]):
-    erro("são 4 páginas de 12 botões")
+    erro("paginas")
 # Destaque de botões e cards: auto (ligado, aberto; alerta em âmbar), ativo (em uso, em ciano),
 # alerta (em uso, em âmbar) ou nunca
 DESTAQUES = ("auto", "ativo", "alerta", "nunca")
@@ -164,7 +198,7 @@ def cpp_destaque(tabela, i, btn, em_uso, alerta="false", lig="lig"):
   else if (p_bdest[{i}] == 2) p_est = p_uso ? 2 : 0;
   else if (p_bdest[{i}] == 3) p_est = 0;
   lv_obj_set_state({btn}, LV_STATE_CHECKED, p_est > 0);
-  lv_obj_set_style_border_color({btn}, lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+  lv_obj_set_style_border_color({btn}, lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), (lv_style_selector_t) LV_PART_MAIN | LV_STATE_CHECKED);
 }}"""
 
 
@@ -179,9 +213,9 @@ for _pag, _slots in enumerate(CONFIG["paginas"]):
         b["botao"] = f"p{_pag + 1}_b{_pos + 1}"  # nome do botão no blueprint e no evento da ação personalizada
         b["atributos"] = b.get("atributos") or {}
         if not re.fullmatch(r"[a-z][a-z0-9_]*", b["chave"]):
-            erro(f"chave {b['chave']!r} inválida")
+            erro("chave", c=repr(b["chave"]))
         if not re.fullmatch(r"[a-z_]+\.[a-z0-9_]+", b["entidade"]):
-            erro(f"entidade {b['entidade']!r} inválida")
+            erro("entidade", e=repr(b["entidade"]))
         b["dominio"] = b["entidade"].split(".")[0]
         b["area"] = (b.get("area") or "").replace('"', "'")
         # Nome vazio no blueprint: o da entidade, sem a área (que já aparece na linha de baixo)
@@ -190,14 +224,14 @@ for _pag, _slots in enumerate(CONFIG["paginas"]):
         b["acao"] = bool(b.get("acao"))
         b["destaque"] = b.get("destaque") or "auto"
         if b["destaque"] not in DESTAQUES:
-            erro(f"botão {b['botao']}: destaque {b['destaque']!r} (use auto, ativo, alerta ou nunca)")
+            erro("destaque_botao", b=b["botao"], d=repr(b["destaque"]))
         b["ic"] = icone(b)
         BOTOES.append(b)
 if not BOTOES:
-    erro("nenhum botão configurado")
+    erro("sem_botoes")
 for _d in ("cover",):
     if sum(b["dominio"] == _d for b in BOTOES) > 1:
-        erro(f"por enquanto o painel aceita só um {_d}")
+        erro("so_um", d=_d)
 
 
 def modelo_luz(s):
@@ -361,42 +395,21 @@ for b in BOTOES:
 PAGS = sorted({b["pagina"] for b in BOTOES})
 
 # Resumo (deslize de cima para baixo): 9 cards livres, em grade 3×3
-INFO_TITULO = (CONFIG.get("titulo") or "Resumo").replace('"', "'")
+INFO_TITULO = (CONFIG.get("titulo") or T("resumo")).replace('"', "'")
 _resumo = CONFIG.get("resumo") or []
 if len(_resumo) != 9:
-    erro("o Resumo tem 9 cards")
+    erro("cards")
 # Condições do tempo (entidade weather): ícone e texto
-TEMPO_CONDICOES = [("clear-night", "weather-night", "Céu limpo"), ("cloudy", "weather-cloudy", "Nublado"),
-                   ("exceptional", "alert-circle-outline", "Alerta"), ("fog", "weather-fog", "Neblina"),
-                   ("hail", "weather-hail", "Granizo"), ("lightning", "weather-lightning", "Raios"),
-                   ("lightning-rainy", "weather-lightning-rainy", "Tempestade"),
-                   ("partlycloudy", "weather-partly-cloudy", "Nuvens"), ("pouring", "weather-pouring", "Chuva forte"),
-                   ("rainy", "weather-rainy", "Chuva"), ("snowy", "weather-snowy", "Neve"),
-                   ("snowy-rainy", "weather-snowy-rainy", "Neve e chuva"), ("sunny", "weather-sunny", "Ensolarado"),
-                   ("windy", "weather-windy", "Ventania"), ("windy-variant", "weather-windy-variant", "Vento")]
-# Estados comuns e binary_sensor por device_class, em português (as mesmas tabelas do NSPanel Essential)
-ESTADOS_PT = [("on", "Ligado"), ("off", "Desligado"), ("open", "Aberta"), ("closed", "Fechada"), ("opening", "Abrindo"),
-              ("closing", "Fechando"), ("locked", "Trancada"), ("unlocked", "Destrancada"), ("locking", "Trancando"),
-              ("unlocking", "Destrancando"), ("jammed", "Travada"), ("home", "Em casa"), ("not_home", "Fora"),
-              ("heat", "Aquecer"), ("cool", "Resfriar"), ("heat_cool", "Auto"), ("auto", "Auto"), ("dry", "Secar"),
-              ("fan_only", "Ventilar"), ("playing", "Tocando"), ("paused", "Pausado"), ("idle", "Parado"),
-              ("standby", "Em espera"), ("buffering", "Carregando"), ("cleaning", "Limpando"), ("docked", "Na base"),
-              ("returning", "Voltando"), ("mowing", "Cortando"), ("active", "Ativo"), ("disarmed", "Desarmado"),
-              ("armed_home", "Em casa"), ("armed_away", "Ausente"), ("armed_night", "Noturno"),
-              ("armed_vacation", "Férias"), ("armed_custom_bypass", "Armado"), ("arming", "Armando"),
-              ("pending", "Pendente"), ("triggered", "Disparado"), ("error", "Erro"), ("eco", "Eco"),
-              ("electric", "Elétrico"), ("gas", "Gás"), ("heat_pump", "Bomba de calor"),
-              ("high_demand", "Alta demanda"), ("performance", "Desempenho")]
-BS_CLASSES = [("battery", "Baixa", "Normal"), ("battery_charging", "Carregando", "Sem carga"),
-              ("carbon_monoxide", "Detectado", "Normal"), ("cold", "Frio", "Normal"),
-              ("connectivity", "Conectado", "Desconectado"), ("door", "Aberta", "Fechada"),
-              ("garage_door", "Aberto", "Fechado"), ("gas", "Detectado", "Normal"), ("heat", "Quente", "Normal"),
-              ("light", "Claro", "Escuro"), ("lock", "Destrancada", "Trancada"), ("moisture", "Molhado", "Seco"),
-              ("motion", "Movimento", "Parado"), ("moving", "Movendo", "Parado"), ("occupancy", "Ocupado", "Livre"),
-              ("opening", "Aberto", "Fechado"), ("presence", "Presente", "Ausente"), ("problem", "Problema", "OK"),
-              ("running", "Rodando", "Parado"), ("safety", "Inseguro", "Seguro"), ("smoke", "Fumaça", "Normal"),
-              ("sound", "Som", "Silêncio"), ("tamper", "Violado", "Normal"), ("update", "Disponível", "Atualizado"),
-              ("vibration", "Vibrando", "Parado"), ("window", "Aberta", "Fechada")]
+_TEMPO_ICONES = {"clear-night": "weather-night", "cloudy": "weather-cloudy", "exceptional": "alert-circle-outline",
+                 "fog": "weather-fog", "hail": "weather-hail", "lightning": "weather-lightning",
+                 "lightning-rainy": "weather-lightning-rainy", "partlycloudy": "weather-partly-cloudy",
+                 "pouring": "weather-pouring", "rainy": "weather-rainy", "snowy": "weather-snowy",
+                 "snowy-rainy": "weather-snowy-rainy", "sunny": "weather-sunny", "windy": "weather-windy",
+                 "windy-variant": "weather-windy-variant"}
+TEMPO_CONDICOES = [(c, _TEMPO_ICONES[c], t) for c, t in TX["tempo"].items()]
+# Estados comuns e binary_sensor por device_class, no idioma do painel (as mesmas tabelas do NSPanel Essential)
+ESTADOS_PT = list(TX["estados"].items())
+BS_CLASSES = [(c, lig, des) for c, (lig, des) in TX["binary_sensor"].items()]
 # Atributo numérico que completa o estado no card do Resumo
 RESUMO_NUMERO = {"weather": "temperature", "climate": "temperature", "cover": "current_position", "light": "brightness",
                  "fan": "percentage", "water_heater": "temperature"}
@@ -410,14 +423,14 @@ for _n, _card in enumerate(_resumo):
     c["n"], c["chave"], c["botao"] = _n, f"r{_n + 1}", f"r{_n + 1}"
     c["atributos"] = c.get("atributos") or {}
     if not re.fullmatch(r"[a-z_]+\.[a-z0-9_]+", c["entidade"]):
-        erro(f"entidade {c['entidade']!r} inválida")
+        erro("entidade", e=repr(c["entidade"]))
     c["dominio"] = c["entidade"].split(".")[0]
     c["nome"] = (c.get("nome") or c["entidade"].split(".")[1]).replace('"', "'")
     c["acao"] = bool(c.get("acao"))
     # Destaque: auto (alerta nas portas, fechaduras..., ativo no resto), ativo, alerta ou nunca
     c["destaque"] = c.get("destaque") or "auto"
     if c["destaque"] not in DESTAQUES:
-        erro(f"card {_n + 1}: destaque {c['destaque']!r} (use auto, ativo, alerta ou nunca)")
+        erro("destaque_card", n=_n + 1, d=repr(c["destaque"]))
     # Tocar abre os detalhes (quando a entidade tem página de detalhes no painel)
     c["detalhes"] = c.get("detalhes") is not False
     if c["dominio"] == "weather" and not c.get("icone"):
@@ -448,13 +461,13 @@ def _cor(v, padrao):
     if not v:
         return padrao
     if not re.fullmatch(r"[0-9A-F]{6}", v):
-        erro(f"cor {v!r} inválida (use #RRGGBB)")
+        erro("cor", v=repr(v))
     return v
 
 
 def _entidade(e, onde):
     if not re.fullmatch(r"[a-z_]+\.[a-z0-9_]+", e or ""):
-        erro(f"{onde}: entidade {e!r} inválida")
+        erro("entidade_em", onde=onde, e=repr(e))
     return e
 
 
@@ -474,7 +487,7 @@ if _pt_temp:
                            "atributos": {}})
 _linhas = _prot.get("linhas") or []
 if len(_linhas) > 4:
-    erro("o protetor de tela tem até 4 linhas")
+    erro("linhas_pt")
 PT_LINHAS = []
 for _n, _l in enumerate(_linhas):
     if not _l or not _l.get("entidade"):
@@ -514,7 +527,7 @@ PT_POSICOES = _pos + _pos[-2:0:-1]
 # Endereço do Home Assistant (vem do secrets.yaml do ESPHome, chave ha_url)
 HA_URL = "${ha_url}"
 # Versão do firmware (entidade "Version - Firmware" no HA)
-VERSAO = "2026.12.6"
+VERSAO = "2026.12.7"
 # Nomes das páginas na entidade "Current Page" do HA (dormindo, publica "screensaver", como no NSPanel)
 PAGINAS = {**{f"pagina_b{p + 1}": f"buttonpage{p + 1:02d}" for p in PAGS}, "pagina_info": "resumo",
            "pagina_detalhe": "luz", "pagina_media": "midia", "pagina_ar": "ar",
@@ -536,14 +549,14 @@ if PAGINA_PRINCIPAL not in PAGINAS_ACORDAR:
 # Índice da página de botões principal (None quando a principal é o Resumo)
 PAG_PRINCIPAL = int(PAGINA_PRINCIPAL[-2:]) - 1 if PAGINA_PRINCIPAL != "resumo" else None
 # Opções do tempo para apagar a tela (segundos, texto); 0 = nunca
-TEMPOS = [(15, "15 s"), (30, "30 s"), (60, "1 min"), (120, "2 min"), (300, "5 min"), (600, "10 min"), (1800, "30 min"), (0, "Nunca")]
+TEMPOS = [(15, "15 s"), (30, "30 s"), (60, "1 min"), (120, "2 min"), (300, "5 min"), (600, "10 min"), (1800, "30 min"), (0, T("nunca"))]
 
 COLUNAS = 4
 LINHAS = 3
 SUBCOLUNAS = 12   # a grade tem 12 colunas finas: a linha se divide por 1, 2, 3 ou 4 botões
 N = len(LUZES)
 if N == 0:
-    erro("por enquanto o painel precisa de pelo menos uma luz")
+    erro("sem_luz")
 # Trechos marcados com @@X< ... @@X> saem do YAML quando o painel não tem X (veja o fim do arquivo)
 MARCAS = {"MEDIA": TEM_MEDIA, "AR": TEM_AR, "PE": TEM_PE, "VE": TEM_VE, "AS": TEM_AS, "AQ": TEM_AQ, "INT": TEM_INT,
           "DISP": ND > 0, "TEMPO": TEM_TEMPO, "EFEITOS": TEM_EFEITOS,
@@ -610,9 +623,9 @@ if (ligada && p_br[idx] != nullptr && !std::isnan(p_br[idx]->state)) {
   if (pct < 1) pct = 1;
 }
 lv_arc_set_value(p_arc[idx], pct);
-if (!ligada) lv_label_set_text(p_val[idx], "Desligado");
-else if (p_tem_br[idx]) lv_label_set_text_fmt(p_val[idx], "Ligado %d%%", pct);
-else lv_label_set_text(p_val[idx], "Ligado");
+if (!ligada) lv_label_set_text(p_val[idx], """ + cq(T("desligado")) + """);
+else if (p_tem_br[idx]) lv_label_set_text_fmt(p_val[idx], """ + cq(T("ligado_pct")) + """, pct);
+else lv_label_set_text(p_val[idx], """ + cq(T("ligado")) + """);
 """ + cpp_destaque([b["destaque"] for b in _luzes], "idx", "p_btn[idx]", "ligada", lig="ligada") + """
 if (id(luz_sel) == idx) id(sincronizar).execute(idx);"""
 
@@ -646,15 +659,15 @@ if (ligada && p_tem_ct[idx] && p_ks[idx] != nullptr && !std::isnan(p_ks[idx]->st
   if (!em_cor) k = (int) p_ks[idx]->state;
 }
 char sub[64];
-if (!ligada) snprintf(sub, sizeof(sub), "%s  ·  Desligada", p_amb[idx]);
+if (!ligada) snprintf(sub, sizeof(sub), """ + cq("%s  ·  " + T("desligada")) + """, p_amb[idx]);
 else if (pct >= 0 && k > 0) snprintf(sub, sizeof(sub), "%s  ·  %d%%  ·  %d K", p_amb[idx], pct, k);
-else if (pct >= 0) snprintf(sub, sizeof(sub), "%s  ·  Ligada  ·  %d%%", p_amb[idx], pct);
-else snprintf(sub, sizeof(sub), "%s  ·  Ligada", p_amb[idx]);
+else if (pct >= 0) snprintf(sub, sizeof(sub), """ + cq("%s  ·  " + T("ligada") + "  ·  %d%%") + """, p_amb[idx], pct);
+else snprintf(sub, sizeof(sub), """ + cq("%s  ·  " + T("ligada")) + """, p_amb[idx]);
 lv_label_set_text(id(det_sub), sub);
 
 // Botão liga/desliga (no cabeçalho)
 lv_obj_set_state(id(det_power), LV_STATE_CHECKED, ligada);
-lv_label_set_text(id(det_power_txt), ligada ? "Desligar" : "Ligar");
+lv_label_set_text(id(det_power_txt), ligada ? """ + cq(T("desligar")) + """ : """ + cq(T("ligar")) + """);
 
 // Brilho (coluna da direita)
 lv_obj_set_hidden(id(det_bloco_brilho), !p_tem_br[idx]);
@@ -768,7 +781,7 @@ ATUALIZAR_DISP = TAB_MEDIA + "\n" + FUNC_LIGADO + "\n" + "\n".join([
 ]) + """
 bool lig = false;
 int pct = 0;
-char txt[24] = "Desligado";
+char txt[24] = """ + cq(T("desligado")) + """;
 if (false) {
 @@MEDIA<
 } else if (d < """ + str(NM) + """) {
@@ -777,7 +790,7 @@ if (false) {
   if (lig) {
     pct = 100;
     if (p_mv[d] != nullptr && !std::isnan(p_mv[d]->state)) pct = (int) lroundf(p_mv[d]->state * 100.0f);
-    snprintf(txt, sizeof(txt), "%s", e == "playing" ? "Tocando" : (e == "paused" ? "Pausado" : "Ligado"));
+    snprintf(txt, sizeof(txt), "%s", e == "playing" ? """ + cq(T("tocando")) + """ : (e == "paused" ? """ + cq(T("pausado")) + """ : """ + cq(T("ligado")) + """));
   }
 @@MEDIA>
 @@AR<
@@ -794,7 +807,7 @@ if (false) {
     pct = (int) lroundf((t - p_tmin[j]) * 100.0f / std::max(1, p_tmax[j] - p_tmin[j]));
     snprintf(txt, sizeof(txt), "%d°", (int) lroundf(t));
   } else if (lig) {
-    snprintf(txt, sizeof(txt), "Ligado");
+    snprintf(txt, sizeof(txt), """ + cq(T("ligado")) + """);
   }
 @@AR>
 @@PE<
@@ -804,10 +817,10 @@ if (false) {
   int pos = std::isnan(p) ? (e == "open" ? 100 : 0) : (int) lroundf(p);
   lig = pos > 0 || e == "opening";
   pct = pos;
-  if (e == "opening") snprintf(txt, sizeof(txt), "Abrindo");
-  else if (e == "closing") snprintf(txt, sizeof(txt), "Fechando");
-  else if (pos <= 0) snprintf(txt, sizeof(txt), "Fechada");
-  else if (pos >= 100) snprintf(txt, sizeof(txt), "Aberta");
+  if (e == "opening") snprintf(txt, sizeof(txt), """ + cq(T("abrindo")) + """);
+  else if (e == "closing") snprintf(txt, sizeof(txt), """ + cq(T("fechando")) + """);
+  else if (pos <= 0) snprintf(txt, sizeof(txt), """ + cq(T("fechada")) + """);
+  else if (pos >= 100) snprintf(txt, sizeof(txt), """ + cq(T("aberta")) + """);
   else snprintf(txt, sizeof(txt), "%d%%", pos);
 @@PE>
 @@VE<
@@ -818,8 +831,8 @@ if (false) {
   lig = p_vst[j]->state == "on";
   float v = p_vpct[j]->state;
   pct = lig ? (std::isnan(v) ? 100 : (int) lroundf(v)) : 0;
-  if (lig && !std::isnan(v)) snprintf(txt, sizeof(txt), "Ligado %d%%", (int) lroundf(v));
-  else if (lig) snprintf(txt, sizeof(txt), "Ligado");
+  if (lig && !std::isnan(v)) snprintf(txt, sizeof(txt), """ + cq(T("ligado_pct")) + """, (int) lroundf(v));
+  else if (lig) snprintf(txt, sizeof(txt), """ + cq(T("ligado")) + """);
 @@VE>
 @@AS<
 } else if (""" + faixa(D_AS, len(ASS)) + """) {
@@ -870,14 +883,14 @@ if (false) {
   const std::string &e = p_mst[d]->state;
   bool lig = p_ligado(e);
   lv_label_set_text(id(m_titulo), p_mnome[d]);
-  const char *est = !lig ? "Desligado" : p_traduz_disp(e);
+  const char *est = !lig ? """ + cq(T("desligado")) + """ : p_traduz_disp(e);
   lv_label_set_text_fmt(id(m_sub), "%s  ·  %s", p_mamb[d], est);
   lv_obj_set_state(id(m_power), LV_STATE_CHECKED, lig);
-  lv_label_set_text(id(m_power_txt), lig ? "Desligar" : "Ligar");
+  lv_label_set_text(id(m_power_txt), lig ? """ + cq(T("desligar")) + """ : """ + cq(T("ligar")) + """);
   const std::string &tit = p_mtit[d]->state;
   const std::string &art = p_mart[d]->state;
   bool tem_tit = lig && !tit.empty() && tit != "unknown" && tit != "None";
-  lv_label_set_text(id(m_musica), tem_tit ? tit.c_str() : (lig ? "Nada tocando" : "Desligada"));
+  lv_label_set_text(id(m_musica), tem_tit ? tit.c_str() : (lig ? """ + cq(T("nada_tocando")) + """ : """ + cq(T("desligada")) + """));
   bool tem_art = tem_tit && !art.empty() && art != "unknown" && art != "None";
   lv_label_set_text(id(m_artista), tem_art ? art.c_str() : "");
   lv_label_set_text(id(m_play_ic), e == "playing" ? "\\U000F03E4" : "\\U000F040A");
@@ -936,25 +949,25 @@ if (false) {
   static const char *const p_swnomes[] = """ + sarr([x[1] for x in AR_SWING] or [""]) + """;
   const std::string &e = p_clst[j]->state;
   bool lig = p_ligado(e);
-  const char *nm = "Desligado";
+  const char *nm = """ + cq(T("desligado")) + """;
   for (int n = 0; n < """ + str(len(AR_MODOS)) + """; n++) {
     bool sel = lig && e == p_modos[n];
     if (sel) nm = p_mnomes[n];
     lv_obj_set_hidden(p_bmodo[n], !p_vmodo[j][n]);
     lv_obj_set_state(p_bmodo[n], LV_STATE_CHECKED, sel);
   }
-  if (lig && e == "heat_cool") nm = "Auto";
+  if (lig && e == "heat_cool") nm = """ + cq(T("auto")) + """;
   const float amb = p_clamb[j]->state;
   if (!std::isnan(amb)) {
     char a[16];
     snprintf(a, sizeof(a), "%.1f", amb);
-    for (char *c = a; *c; c++) if (*c == '.') *c = ',';
-    lv_label_set_text_fmt(id(ar_sub), "Ambiente %s °C  ·  %s", a, nm);
+    """ + cdec("a") + """
+    lv_label_set_text_fmt(id(ar_sub), """ + cq(T("ambiente_c") + "  ·  %s") + """, a, nm);
   } else {
     lv_label_set_text(id(ar_sub), nm);
   }
   lv_obj_set_state(id(ar_power), LV_STATE_CHECKED, lig);
-  lv_label_set_text(id(ar_power_txt), lig ? "Desligar" : "Ligar");
+  lv_label_set_text(id(ar_power_txt), lig ? """ + cq(T("desligar")) + """ : """ + cq(T("ligar")) + """);
   // Ventilação e Oscilação: o card mostra o modo atual (tocar abre a lista); some se o ar não tiver
   bool tem_fan = false, tem_sw = false;
   const char *fnm = "--", *swnm = "--";
@@ -984,7 +997,7 @@ if (false) {
   const std::string &e = id(cv_estado)->state;
   float p = id(cv_pos)->state;
   int pos = std::isnan(p) ? (e == "open" ? 100 : 0) : (int) lroundf(p);
-  const char *est = e == "opening" ? "Abrindo" : (e == "closing" ? "Fechando" : (pos <= 0 ? "Fechada" : (pos >= 100 ? "Aberta" : "Parcial")));
+  const char *est = e == "opening" ? """ + cq(T("abrindo")) + """ : (e == "closing" ? """ + cq(T("fechando")) + """ : (pos <= 0 ? """ + cq(T("fechada")) + """ : (pos >= 100 ? """ + cq(T("aberta")) + """ : """ + cq(T("parcial")) + """)));
   lv_label_set_text_fmt(id(pe_sub), "%s  ·  %s", \"""" + PERSIANA[3] + """\", est);
   lv_slider_set_value(id(pe_pos), pos, LV_ANIM_OFF);
   lv_label_set_text_fmt(id(pe_pos_txt), "%d%%", pos);
@@ -1010,17 +1023,17 @@ if (false) {
   const float v = p_vpct[j]->state;
   const int pct = (lig && !std::isnan(v)) ? (int) lroundf(v) : -1;
   lv_label_set_text(id(ve_titulo), p_vnome[j]);
-  if (pct >= 0) lv_label_set_text_fmt(id(ve_sub), "%s  ·  Ligado %d%%", p_vamb[j], pct);
-  else lv_label_set_text_fmt(id(ve_sub), "%s  ·  %s", p_vamb[j], lig ? "Ligado" : "Desligado");
+  if (pct >= 0) lv_label_set_text_fmt(id(ve_sub), """ + cq("%s  ·  " + T("ligado_pct")) + """, p_vamb[j], pct);
+  else lv_label_set_text_fmt(id(ve_sub), "%s  ·  %s", p_vamb[j], lig ? """ + cq(T("ligado")) + """ : """ + cq(T("desligado")) + """);
   lv_obj_set_state(id(ve_liga), LV_STATE_CHECKED, lig);
-  lv_label_set_text(id(ve_liga_txt), lig ? "Ligado" : "Desligado");
+  lv_label_set_text(id(ve_liga_txt), lig ? """ + cq(T("ligado")) + """ : """ + cq(T("desligado")) + """);
   const std::string &os = p_vos[j]->state;
   lv_obj_set_hidden(id(ve_osc), !p_vosc[j]);
   lv_obj_set_state(id(ve_osc), LV_STATE_CHECKED, lig && (os == "True" || os == "true" || os == "on"));
   const std::string &mo = p_vmo[j]->state;
   lv_obj_set_hidden(id(ve_modo), !p_vpre[j]);
   bool tem_modo = !mo.empty() && mo != "None" && mo != "unknown";
-  lv_label_set_text(id(ve_modo_txt), tem_modo ? mo.c_str() : "Modo");
+  lv_label_set_text(id(ve_modo_txt), tem_modo ? mo.c_str() : """ + cq(T("modo")) + """);
   lv_obj_set_hidden(id(ve_bloco_vel), !p_vvel[j]);
   lv_obj_set_hidden(id(ve_presets), !p_vvel[j]);
   if (pct >= 0) {
@@ -1047,14 +1060,14 @@ if (false) {
   const std::string &e = p_ast[j]->state;
   const float bat = p_abat[j]->state;
   lv_label_set_text(id(as_titulo), p_anome[j]);
-  if (!std::isnan(bat)) lv_label_set_text_fmt(id(as_sub), "%s  ·  Bateria %d%%", p_aamb[j], (int) lroundf(bat));
+  if (!std::isnan(bat)) lv_label_set_text_fmt(id(as_sub), """ + cq("%s  ·  " + T("bateria_pct")) + """, p_aamb[j], (int) lroundf(bat));
   else lv_label_set_text(id(as_sub), p_aamb[j]);
   lv_label_set_text(id(as_ic), p_aic[j]);
   lv_label_set_text(id(as_estado), e.empty() ? "--" : p_traduz_disp(e));
   const bool limpando = e == "cleaning" || e == "returning";
   lv_obj_set_state(id(as_card), LV_STATE_CHECKED, limpando);
   lv_label_set_text(id(as_iniciar_ic), e == "cleaning" ? "\\U000F03E4" : "\\U000F040A");
-  lv_label_set_text(id(as_iniciar_txt), e == "cleaning" ? "Pausar" : "Iniciar");
+  lv_label_set_text(id(as_iniciar_txt), e == "cleaning" ? """ + cq(T("pausar")) + """ : """ + cq(T("iniciar")) + """);
   lv_obj_set_hidden(id(as_base), e == "docked");
 @@AS>
 @@AQ<
@@ -1073,8 +1086,8 @@ if (false) {
   const bool lig = p_ligado(e);
   lv_label_set_text(id(aq_titulo), p_qnome[j]);
   const float at = p_qa[j]->state;
-  if (!std::isnan(at)) lv_label_set_text_fmt(id(aq_sub), "Atual %d °C  ·  %s", (int) lroundf(at), lig ? p_traduz_disp(e) : "Desligado");
-  else lv_label_set_text(id(aq_sub), lig ? p_traduz_disp(e) : "Desligado");
+  if (!std::isnan(at)) lv_label_set_text_fmt(id(aq_sub), """ + cq(T("atual_c") + "  ·  %s") + """, (int) lroundf(at), lig ? p_traduz_disp(e) : """ + cq(T("desligado")) + """);
+  else lv_label_set_text(id(aq_sub), lig ? p_traduz_disp(e) : """ + cq(T("desligado")) + """);
   bool tem_modo = false;
   for (int n = 0; n < """ + str(len(AQ_MODOS)) + """; n++) {
     tem_modo |= p_qvis[j][n];
@@ -1084,7 +1097,7 @@ if (false) {
   lv_obj_set_hidden(id(aq_bloco_modos), !tem_modo);
   lv_obj_set_hidden(id(aq_liga), !p_qliga[j]);
   lv_obj_set_state(id(aq_liga), LV_STATE_CHECKED, lig);
-  lv_label_set_text(id(aq_liga_txt), lig ? "Desligar" : "Ligar");
+  lv_label_set_text(id(aq_liga_txt), lig ? """ + cq(T("desligar")) + """ : """ + cq(T("ligar")) + """);
   const float t = p_qt[j]->state;
   if (!std::isnan(t) && millis() - id(aq_ms) > 3000) id(aq_alvo_g) = t;
   if (std::isnan(id(aq_alvo_g))) lv_label_set_text(id(aq_temp_txt), "--°");
@@ -1118,13 +1131,14 @@ auto p_traduz = [&](const std::string &s) -> std::string {
 if (e.empty() || e == "unknown") {
   txt = "--";
 } else if (e == "unavailable") {
-  txt = "Indisp.";
+  txt = """ + cq(T("indisp")) + """;
 } else if (dom == "sensor" || dom == "input_number" || dom == "number") {
   char *fim = nullptr;
   float v = strtof(e.c_str(), &fim);
   if (fim != e.c_str() && *fim == '\\0') {
     char t[16];
     snprintf(t, sizeof(t), (fabsf(v) >= 100 || v == (float) (int) v) ? "%.0f" : "%.1f", v);
+    """ + cdec("t") + """
     txt = t;
     positivo = v > 0;
     if (un[0] != '\\0') txt += std::string(strcmp(un, "%") == 0 ? "" : " ") + un;
@@ -1136,7 +1150,7 @@ if (e.empty() || e == "unknown") {
   static const char *const p_dc[] = """ + sarr([c for c, _, _ in BS_CLASSES]) + """;
   static const char *const p_dcon[] = """ + sarr([a for _, a, _ in BS_CLASSES]) + """;
   static const char *const p_dcoff[] = """ + sarr([b for _, _, b in BS_CLASSES]) + """;
-  txt = lig ? "Ligado" : "Desligado";
+  txt = lig ? """ + cq(T("ligado")) + """ : """ + cq(T("desligado")) + """;
   for (int n = 0; n < """ + str(len(BS_CLASSES)) + """; n++) if (dc == p_dc[n]) txt = lig ? p_dcon[n] : p_dcoff[n];
   alerta = lig && (dc == "door" || dc == "window" || dc == "opening" || dc == "garage_door" || dc == "moisture" ||
                    dc == "smoke" || dc == "gas" || dc == "carbon_monoxide" || dc == "problem" || dc == "safety" ||
@@ -1148,10 +1162,10 @@ if (e.empty() || e == "unknown") {
   txt = "";   // o estado é a hora do último uso
 } else if (dom == "script") {
   lig = e == "on";
-  txt = lig ? "Rodando" : "";
+  txt = lig ? """ + cq(T("rodando")) + """ : "";
 } else if (dom == "light") {
   lig = e == "on";
-  txt = lig ? "Ligado" : "Desligado";
+  txt = lig ? """ + cq(T("ligado")) + """ : """ + cq(T("desligado")) + """;
   if (lig && !std::isnan(num)) { char t[16]; snprintf(t, sizeof(t), " %d%%", (int) lroundf(num * 100.0f / 255.0f)); txt += t; }
 } else if (dom == "cover") {
   lig = e == "open" || e == "opening";
@@ -1163,7 +1177,7 @@ if (e.empty() || e == "unknown") {
   if (lig && !std::isnan(num)) { char t[16]; snprintf(t, sizeof(t), "  %d°", (int) lroundf(num)); txt += t; }
 } else if (dom == "fan") {
   lig = e == "on";
-  txt = lig ? "Ligado" : "Desligado";
+  txt = lig ? """ + cq(T("ligado")) + """ : """ + cq(T("desligado")) + """;
   if (lig && !std::isnan(num)) { char t[16]; snprintf(t, sizeof(t), " %d%%", (int) lroundf(num)); txt += t; }
 } else if (dom == "media_player") {
   lig = !(e == "off" || e == "standby" || e == "idle");
@@ -1237,13 +1251,23 @@ lv_obj_set_style_opa(p_rtile[c], e == "unavailable" ? LV_OPA_50 : LV_OPA_COVER, 
 
 RELOGIO = """auto agora = id(relogio).now();
 if (!agora.is_valid()) return;
-static const char *const dias[] = {"domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"};
-static const char *const meses[] = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"};
+static const char *const dias[] = """ + sarr(TX["dias_data"]) + """;
+static const char *const meses[] = """ + sarr(TX["meses"]) + """;
 lv_obj_t *horas[] = {id(info_hora), id(pt_hora)};
-lv_obj_t *datas[] = {id(info_data), id(pt_data)};
-for (int c = 0; c < 2; c++) {
-  lv_label_set_text_fmt(horas[c], "%02d:%02d", agora.hour, agora.minute);
-  lv_label_set_text_fmt(datas[c], "%s, %d %s", dias[(agora.day_of_week + 6) % 7], agora.day_of_month, meses[(agora.month + 11) % 12]);
+lv_obj_t *datas[] = {id(info_data), id(pt_data)};""" + ("""
+lv_obj_t *ampm[] = {id(info_ampm), id(pt_ampm)};
+int h12 = agora.hour % 12;
+if (h12 == 0) h12 = 12;""" if FMT["relogio_12h"] else "") + """
+for (int c = 0; c < 2; c++) {""" + ("""
+  // 12 h: a hora nos dígitos grandes e o AM/PM ao lado, menor (as fontes grandes só têm dígitos)
+  lv_label_set_text_fmt(horas[c], "%d:%02d", h12, agora.minute);
+  lv_label_set_text(ampm[c], agora.hour < 12 ? "AM" : "PM");
+  lv_obj_update_layout(horas[c]);
+  lv_obj_align_to(ampm[c], horas[c], LV_ALIGN_OUT_RIGHT_BOTTOM, 6, c == 0 ? -12 : -22);""" if FMT["relogio_12h"] else """
+  lv_label_set_text_fmt(horas[c], "%02d:%02d", agora.hour, agora.minute);""") + ("""
+  lv_label_set_text_fmt(datas[c], "%s, %s %d", dias[(agora.day_of_week + 6) % 7], meses[(agora.month + 11) % 12], agora.day_of_month);"""
+  if FMT["data_mes_antes"] else """
+  lv_label_set_text_fmt(datas[c], "%s, %d %s", dias[(agora.day_of_week + 6) % 7], agora.day_of_month, meses[(agora.month + 11) % 12]);""") + """
 }
 // Protetor de tela: muda o bloco de lugar a cada minuto (anti-marca)
 static const int p_pty[] = """ + carr([str(v) for v in PT_POSICOES]) + """;
@@ -1258,8 +1282,8 @@ SINC_PREVISAO = ("""
 static const char *const p_cond[] = """ + sarr([c for c, _, _ in TEMPO_CONDICOES]) + """;
 static const char *const p_ctxt[] = """ + sarr([t for _, _, t in TEMPO_CONDICOES]) + """;
 static const char *const p_cic[] = """ + carr(['"' + chr(92) + "U000" + MDI[ic] + '"' for _, ic, _ in TEMPO_CONDICOES]) + """;
-static const char *const dias[] = {"Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"};
-static const char *const meses[] = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"};
+static const char *const dias[] = """ + sarr(TX["dias"]) + """;
+static const char *const meses[] = """ + sarr(TX["meses"]) + """;
 lv_obj_t *p_pt[] = {id(prev_pt_0), id(prev_pt_1), id(prev_pt_2), id(prev_pt_3), id(prev_pt_4)};
 const int n = std::min((int) id(prev_datas).size(), 5);
 int d = id(prev_dia);
@@ -1272,8 +1296,8 @@ for (int k = 0; k < 5; k++) {
 }
 auto val = [d](const std::vector<float> &v) { return d < (int) v.size() ? v[d] : -999.0f; };
 if (n == 0) {
-  lv_label_set_text(id(prev_sub), "Sem previsão");
-  lv_label_set_text(id(prev_cond_txt), "Sem previsão");
+  lv_label_set_text(id(prev_sub), """ + cq(T("sem_previsao")) + """);
+  lv_label_set_text(id(prev_cond_txt), """ + cq(T("sem_previsao")) + """);
   lv_label_set_text(id(prev_max_txt), "--°");
   lv_label_set_text(id(prev_min_txt), "");
   lv_label_set_text(id(prev_chuva_txt), "--");
@@ -1292,10 +1316,11 @@ std::string nome = dias[dow];
 auto agora = id(relogio).now();
 if (agora.is_valid()) {
   auto amanha = ESPTime::from_epoch_local(agora.timestamp + 86400);
-  if (agora.year == ano && agora.month == mes && agora.day_of_month == dia) nome = "Hoje";
-  else if (amanha.year == ano && amanha.month == mes && amanha.day_of_month == dia) nome = "Amanhã";
+  if (agora.year == ano && agora.month == mes && agora.day_of_month == dia) nome = """ + cq(T("hoje")) + """;
+  else if (amanha.year == ano && amanha.month == mes && amanha.day_of_month == dia) nome = """ + cq(T("amanha")) + """;
 }
-lv_label_set_text_fmt(id(prev_sub), "%s, %d %s", nome.c_str(), dia, meses[mes - 1]);
+""" + ('lv_label_set_text_fmt(id(prev_sub), "%s, %s %d", nome.c_str(), meses[mes - 1], dia);' if FMT["data_mes_antes"] else
+        'lv_label_set_text_fmt(id(prev_sub), "%s, %d %s", nome.c_str(), dia, meses[mes - 1]);') + """
 // Condição
 const std::string c = d < (int) id(prev_cond).size() ? id(prev_cond)[d] : std::string("");
 int cond = -1;
@@ -1311,7 +1336,12 @@ else lv_label_set_text(id(prev_min_txt), "");
 const float ch = val(id(prev_chuva)), mm = val(id(prev_mm)), ve = val(id(prev_vento));
 if (ch > -900) lv_label_set_text_fmt(id(prev_chuva_txt), "%d%%", (int) lroundf(ch));
 else lv_label_set_text(id(prev_chuva_txt), "--");
-if (mm > -900) lv_label_set_text_fmt(id(prev_mm_txt), "%.1f mm", mm);
+if (mm > -900) {
+  char t[16];
+  snprintf(t, sizeof(t), "%.1f mm", mm);
+  """ + cdec("t") + """
+  lv_label_set_text(id(prev_mm_txt), t);
+}
 else lv_label_set_text(id(prev_mm_txt), "--");
 if (ve > -900) lv_label_set_text_fmt(id(prev_vento_txt), "%d %s", (int) lroundf(ve), id(prev_un_vento).c_str());
 else lv_label_set_text(id(prev_vento_txt), "--");""") if TEM_TEMPO else ""
@@ -1343,8 +1373,8 @@ _lista_ar = "".join(f"""
   }}
   atual = p_aat[j]->state;
   lv_label_set_text(id(lista_titulo), "{titulo}");""" for t, todos, nomes, ini, campo, sid, titulo in
-    [(3, _af_todos, _FAN_NOME, _af_ini, "fans", "cl_fan", "Ventilação"),
-     (4, _as_todos, _SW_NOME, _as_ini, "swings", "cl_swing", "Oscilação")]) if ARS else ""
+    [(3, _af_todos, _FAN_NOME, _af_ini, "fans", "cl_fan", T("ventilacao")),
+     (4, _as_todos, _SW_NOME, _as_ini, "swings", "cl_swing", T("oscilacao"))]) if ARS else ""
 ABRIR_LISTA = """id(lista_tipo) = t;
 id(lista_itens).clear();
 id(lista_rotulos).clear();
@@ -1358,7 +1388,7 @@ if (t == 1) {
   if (i < 0 || i >= """ + str(N) + """) return;
   for (int k = 0; k < p_qtd[i]; k++) id(lista_itens).push_back(p_ef[p_ini[i] + k]);""" + ("""
   if (p_efs[i] != nullptr) atual = p_efs[i]->state;""" if TEM_EFEITOS else "") + """
-  lv_label_set_text(id(lista_titulo), "Efeito");""" + _lista_ar + """
+  lv_label_set_text(id(lista_titulo), """ + cq(T("efeito")) + """);""" + _lista_ar + """
 } else {""" + ("""
   static const char *const p_vp[] = """ + sarr(_vp_todos or [""]) + """;
   static const int p_ini[] = """ + carr(_vp_ini) + """;
@@ -1368,7 +1398,7 @@ if (t == 1) {
   if (j < 0 || j >= """ + str(len(VES)) + """) return;
   for (int k = 0; k < p_qtd[j]; k++) id(lista_itens).push_back(p_vp[p_ini[j] + k]);
   atual = p_vmo[j]->state;""" if VES else "") + """
-  lv_label_set_text(id(lista_titulo), "Modo");
+  lv_label_set_text(id(lista_titulo), """ + cq(T("modo")) + """);
 }
 lv_obj_t *p_lb[] = """ + carr([f"id(lista_b_{n})" for n in range(LISTA_N)]) + """;
 lv_obj_t *p_lt[] = """ + carr([f"id(lista_t_{n})" for n in range(LISTA_N)]) + """;
@@ -1516,7 +1546,7 @@ if (id(simp_sel) == s) {
   lv_label_set_text(id(int_titulo), p_snome[s]);
   lv_label_set_text(id(int_sub), p_samb[s]);
   lv_label_set_text(id(int_ic), p_sic[s]);
-  lv_label_set_text(id(int_estado), txt.empty() ? "Acionar" : txt.c_str());
+  lv_label_set_text(id(int_estado), txt.empty() ? """ + cq(T("acionar")) + """ : txt.c_str());
   lv_obj_set_state(id(int_card), LV_STATE_CHECKED, lig);
 }
 @@INT>"""
@@ -1666,6 +1696,7 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   comment: Guition Essential
+  min_version: 2026.12.0   # image: platform online_image (capa da mídia)
   project:
     name: victorvcunha.guition-essential
     version: """ + VERSAO + """
@@ -1675,8 +1706,7 @@ esphome:
       - lambda: |-
           // a interface e o pacote base (remoto) precisam ser da mesma versão
           static_assert(std::string_view(ESPHOME_PROJECT_VERSION) == "@VERSAO@",
-                        "Guition Essential: a interface foi gerada para a versao @VERSAO@, mas o pacote base e de outra "
-                        "versao. Use o gerar_painel.py da mesma versao do ref: do pacote remoto.");
+                        """ + cq(TX["erros"]["pacote_versao"]) + """);
 """ + ind(AJUSTA_RODA, 10) + """
       - text_sensor.template.publish:
           id: versao_firmware
@@ -1971,8 +2001,10 @@ time:
 http_request:
   timeout: 10s
 
-online_image:
-  - id: capa
+# Capa da mídia: plataforma online_image do image (a forma antiga, "online_image:", sai no ESPHome 2027.1)
+image:
+  - platform: online_image
+    id: capa
     url: """ + HA_URL + """/
     format: AUTO
     type: RGB565
@@ -1999,30 +2031,37 @@ font:
     id: roboto_15
     size: 15
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto"
     id: roboto_17
     size: 17
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto"
     id: roboto_18
     size: 18
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto"
     id: roboto_24
     size: 24
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto@500"
     id: roboto_m17
     size: 17
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto@500"
     id: roboto_m20
     size: 20
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto@500"
     id: roboto_m28
     size: 28
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file:
       type: web
       url: https://raw.githubusercontent.com/Templarian/MaterialDesign-Webfont/master/fonts/materialdesignicons-webfont.ttf
@@ -2208,7 +2247,12 @@ if PT_TEMP:
     on_value:
       - lambda: |-
           if (std::isnan(x)) lv_label_set_text(id(pt_temp_val), "--");
-          else lv_label_set_text_fmt(id(pt_temp_val), "%.1f {PT_TEMP['unidade']}", x);""")
+          else {{
+            char t[24];
+            snprintf(t, sizeof(t), "%.1f", x);
+            {cdec("t")}
+            lv_label_set_text_fmt(id(pt_temp_val), "%s {PT_TEMP['unidade']}", t);
+          }}""")
 for n, l in enumerate(PT_LINHAS):
     if l["numero"]:
         w(f"""  - platform: homeassistant
@@ -2474,7 +2518,7 @@ script:
           id(luz_sel) = -1;
           id(disp_sel) = -1;
           id(simp_sel) = -1;
-          id(entidade_detalhe).publish_state("");
+          if (!id(entidade_detalhe).has_state() || id(entidade_detalhe).state != std::string("")) id(entidade_detalhe).publish_state("");
       - if:
           condition:
             lambda: return id(volta_resumo);
@@ -2503,7 +2547,7 @@ script:
           id(disp_sel) = -1;
           id(simp_sel) = -1;
           id(volta_resumo) = false;
-          id(entidade_detalhe).publish_state("");
+          if (!id(entidade_detalhe).has_state() || id(entidade_detalhe).state != std::string("")) id(entidade_detalhe).publish_state("");
 {ind(IR_PAGINA_GRADE, 10)}
       - if:
           condition:
@@ -2514,10 +2558,12 @@ script:
             - script.execute: mostrar_grade
 
   # Entidade "Current Page": a página aberta, ou "screensaver" com a tela dormindo
+  # (ela e "Detailed Entity" só são publicadas quando o valor muda)
   - id: publicar_pagina
     then:
       - lambda: |-
-          id(pagina_atual).publish_state(id(dormindo) ? std::string("screensaver") : id(pagina_nome));
+          const std::string pag = id(dormindo) ? std::string("screensaver") : id(pagina_nome);
+          if (!id(pagina_atual).has_state() || id(pagina_atual).state != pag) id(pagina_atual).publish_state(pag);
 
   # Brilho conforme o estado da tela: em uso, esmaecida ou dormindo (0 = apagada)
   - id: aplicar_brilho
@@ -2552,7 +2598,7 @@ script:
                 id(luz_sel) = -1;
                 id(disp_sel) = -1;
                 id(simp_sel) = -1;
-                id(entidade_detalhe).publish_state("");
+                if (!id(entidade_detalhe).has_state() || id(entidade_detalhe).state != std::string("")) id(entidade_detalhe).publish_state("");
             - lvgl.page.show: {{ id: pagina_protetor, animation: FADE_IN, time: 400ms }}
             - script.execute: atualizar_relogio
             - script.execute: publicar_pagina
@@ -2898,7 +2944,7 @@ w(f"""
           id(luz_sel) = -1;
           id(disp_sel) = -1;
           static const char *const p_sent[] = {sarr([b_["entidade"] for b_ in SIMPLES])};
-          if (s >= 0 && s < {NS}) id(entidade_detalhe).publish_state(p_sent[s]);
+          if (s >= 0 && s < {NS}) if (!id(entidade_detalhe).has_state() || id(entidade_detalhe).state != std::string(p_sent[s])) id(entidade_detalhe).publish_state(p_sent[s]);
       - script.execute:
           id: atualizar_simples
           s: !lambda return s;
@@ -3177,6 +3223,12 @@ def info_tiles(suf):
     return "\n".join(out)
 
 
+def _info_ampm(suf):
+    """No relógio de 12 h, o AM/PM ao lado da hora (posicionado a cada minuto)."""
+    return f"""      - label: {{ id: info_ampm{suf}, text_font: roboto_m20, styles: texto_claro, text: "" }}
+""" if FMT["relogio_12h"] else ""
+
+
 def info_tela(suf):
     return f"""- obj:
     width: 100%
@@ -3194,7 +3246,7 @@ def info_tela(suf):
           text_font: roboto_72
           styles: texto_claro
           text: "--:--"
-      - label:
+{_info_ampm(suf)}      - label:
           x: 232
           y: 24
           width: 176
@@ -3453,7 +3505,7 @@ w(f"""    # ------------------------------------------------------------- detalh
             height: 48
             widgets:
               - label: {{ align: LEFT_MID, x: 6, text_font: mdi_30, text: "${{ic_desligar}}" }}
-              - label: {{ id: det_power_txt, align: LEFT_MID, x: 44, text_font: roboto_18, text_color: 0xE6ECF5, text: "Ligar" }}
+              - label: {{ id: det_power_txt, align: LEFT_MID, x: 44, text_font: roboto_18, text_color: 0xE6ECF5, text: {cq(T('ligar'))} }}
             on_click:
               - script.execute:
                   id: alternar
@@ -3509,7 +3561,7 @@ w(f"""    # ------------------------------------------------------------- detalh
             scrollable: false
             widgets:
               - label: {{ id: det_brilho_txt, align: TOP_MID, y: 2, text_font: roboto_m28, styles: texto_claro, text: "" }}
-              - label: {{ align: TOP_MID, y: 36, text_font: roboto_17, text_color: 0x7E8BA3, text: "Brilho" }}
+              - label: {{ align: TOP_MID, y: 36, text_font: roboto_17, text_color: 0x7E8BA3, text: {cq(T('brilho'))} }}
               - slider:
                   id: det_brilho
                   align: BOTTOM_MID
@@ -3565,7 +3617,7 @@ def cabecalho(pre, com_power=True):
             height: 48
             widgets:
               - label: {{ align: LEFT_MID, x: 6, text_font: mdi_30, text: "${{ic_desligar}}" }}
-              - label: {{ id: {pre}_power_txt, align: LEFT_MID, x: 44, text_font: roboto_18, text_color: 0xE6ECF5, text: "Ligar" }}
+              - label: {{ id: {pre}_power_txt, align: LEFT_MID, x: 44, text_font: roboto_18, text_color: 0xE6ECF5, text: {cq(T('ligar'))} }}
             on_click:
               - script.execute:
                   id: alternar_disp
@@ -3908,8 +3960,8 @@ w(f"""    # ------------------------------------------------------------- ar-con
               flex_flow: ROW
               pad_column: 12
             widgets:
-{ar_card("ar_bloco_fan", "Ventilação", "ar_fan_txt", 3)}
-{ar_card("ar_bloco_swing", "Oscilação", "ar_swing_txt", 4)}
+{ar_card("ar_bloco_fan", T("ventilacao"), "ar_fan_txt", 3)}
+{ar_card("ar_bloco_swing", T("oscilacao"), "ar_swing_txt", 4)}
 """)
 
 # ---- persiana
@@ -3940,9 +3992,9 @@ w(f"""    # ------------------------------------------------------------- persia
       pad_all: 0
       widgets:
 {cabecalho("pe", com_power=False)}
-{pe_botao("ic_subir", "Abrir", 72, "cover.open_cover")}
-{pe_botao("ic_parar", "Parar", 172, "cover.stop_cover")}
-{pe_botao("ic_descer", "Fechar", 272, "cover.close_cover")}
+{pe_botao("ic_subir", T("abrir"), 72, "cover.open_cover")}
+{pe_botao("ic_parar", T("parar"), 172, "cover.stop_cover")}
+{pe_botao("ic_descer", T("fechar"), 272, "cover.close_cover")}
         - obj:
             styles: painel
             x: 250
@@ -3952,7 +4004,7 @@ w(f"""    # ------------------------------------------------------------- persia
             scrollable: false
             widgets:
               - label: {{ id: pe_pos_txt, align: TOP_MID, y: 2, text_font: roboto_m28, styles: texto_claro, text: "" }}
-              - label: {{ align: TOP_MID, y: 36, text_font: roboto_17, text_color: 0x7E8BA3, text: "Abertura" }}
+              - label: {{ align: TOP_MID, y: 36, text_font: roboto_17, text_color: 0x7E8BA3, text: {cq(T('abertura'))} }}
               - slider:
                   id: pe_pos
                   align: BOTTOM_MID
@@ -4081,11 +4133,11 @@ if TEM_VE:
               flex_flow: COLUMN
               pad_row: 8
             widgets:
-{ve_botao("ve_liga", "ic_desligar", "ve_liga_txt", "Desligado", '''                    - script.execute:
+{ve_botao("ve_liga", "ic_desligar", "ve_liga_txt", T("desligado"), '''                    - script.execute:
                         id: alternar_disp
                         d: !lambda return id(disp_sel);''')}
-{ve_botao("ve_osc", _ic_osc, None, "Oscilação", _ve_osc_acao)}
-{ve_botao("ve_modo", _ic_modo, "ve_modo_txt", "Modo", '''                    - script.execute: { id: abrir_lista, t: 2 }''')}
+{ve_botao("ve_osc", _ic_osc, None, T("oscilacao_ve"), _ve_osc_acao)}
+{ve_botao("ve_modo", _ic_modo, "ve_modo_txt", T("modo"), '''                    - script.execute: { id: abrir_lista, t: 2 }''')}
         - obj:
             id: ve_bloco_vel
             styles: painel
@@ -4096,7 +4148,7 @@ if TEM_VE:
             scrollable: false
             widgets:
               - label: {{ id: ve_vel_txt, align: TOP_MID, y: 2, text_font: roboto_m28, styles: texto_claro, text: "--" }}
-              - label: {{ align: TOP_MID, y: 36, text_font: roboto_17, text_color: 0x7E8BA3, text: "Velocidade" }}
+              - label: {{ align: TOP_MID, y: 36, text_font: roboto_17, text_color: 0x7E8BA3, text: {cq(T('velocidade'))} }}
               - slider:
                   id: ve_vel
                   align: BOTTOM_MID
@@ -4192,9 +4244,9 @@ if TEM_AS:
             scrollable: false
 {LINHA}
             widgets:
-{as_botao("as_iniciar", "ic_play", "id: as_iniciar_ic, ", "Iniciar", "id: as_iniciar_txt, ", _as_iniciar)}
-{as_botao("as_parar", "ic_parar", "", "Parar", "", "vacuum.stop")}
-{as_botao("as_base", "ic_base", "", "Base", "", "vacuum.return_to_base")}
+{as_botao("as_iniciar", "ic_play", "id: as_iniciar_ic, ", T("iniciar"), "id: as_iniciar_txt, ", _as_iniciar)}
+{as_botao("as_parar", "ic_parar", "", T("parar"), "", "vacuum.stop")}
+{as_botao("as_base", "ic_base", "", T("base"), "", "vacuum.return_to_base")}
 @@AS>
 """)
 # ------------------------------------------------------------------ aquecedor de água
@@ -4279,7 +4331,7 @@ if TEM_AQ:
             radius: 20
             widgets:
               - label: {{ align: CENTER, x: -50, text_font: mdi_30, text: "${{ic_desligar}}" }}
-              - label: {{ id: aq_liga_txt, align: CENTER, x: 20, text_font: roboto_24, text_color: 0xE6ECF5, text: "Ligar" }}
+              - label: {{ id: aq_liga_txt, align: CENTER, x: 20, text_font: roboto_24, text_color: 0xE6ECF5, text: {cq(T('ligar'))} }}
             on_click:
               - homeassistant.action:
                   action: !lambda 'return std::string(lv_obj_has_state(id(aq_liga), LV_STATE_CHECKED) ? "water_heater.turn_off" : "water_heater.turn_on");'
@@ -4369,6 +4421,9 @@ for l, y in zip(PT_LINHAS, PT_Y_LINHAS):
                   - label: {{ align: LEFT_MID, width: 210, long_mode: DOT, text_font: roboto_24, text_color: 0x5E6B83, text: "{l['nome']}" }}
                   - label: {{ id: pt_{l['chave']}_val, align: RIGHT_MID, width: 220, long_mode: DOT, text_align: RIGHT, text_font: roboto_24, text_color: 0x{PT_COR_RELOGIO}, text: "--" }}""")
 _pt_itens = ("\n" + "\n".join(_pt_itens)) if _pt_itens else ""
+_pt_ampm = (f"""
+            - label: {{ id: pt_ampm, text_font: roboto_m28, text_color: 0x{PT_COR_RELOGIO}, text: "" }}"""
+            if FMT["relogio_12h"] else "")
 w(f"""    # ------------------------------------------------------------- protetor de tela
     - id: pagina_protetor
       bg_color: 0x{PT_COR_FUNDO}
@@ -4388,7 +4443,7 @@ w(f"""    # ------------------------------------------------------------- protet
             scrollable: false
             widgets:
             - label: {{ id: pt_hora, align: TOP_MID, y: 0, text_font: roboto_120, text_color: 0x{PT_COR_RELOGIO}, text: "--:--" }}
-            - label: {{ id: pt_data, align: TOP_MID, y: {PT_Y_DATA}, text_font: roboto_m28, text_color: 0x{PT_COR_RELOGIO}, text: "" }}{_pt_itens}
+            - label: {{ id: pt_data, align: TOP_MID, y: {PT_Y_DATA}, text_font: roboto_m28, text_color: 0x{PT_COR_RELOGIO}, text: "" }}{_pt_ampm}{_pt_itens}
 """)
 
 # ------------------------------------------------------------------ previsão do tempo
@@ -4403,7 +4458,7 @@ if TEM_TEMPO:
                     - label: {{ id: {lid}, align: CENTER, y: 6, text_font: roboto_24, styles: texto_claro, text: "--" }}
                     - label: {{ align: BOTTOM_MID, y: 0, text_font: roboto_17, text_color: 0x8E9BB3, text: "{nome}" }}"""
                            for ic, lid, nome in zip(PREV_IC, ("prev_chuva_txt", "prev_mm_txt", "prev_vento_txt"),
-                                                    ("Chuva", "Precipitação", "Vento")))
+                                                    (T("chuva"), T("precipitacao"), T("vento"))))
     _prev_pts = "\n".join(f"""              - obj:
                   id: prev_pt_{k}
                   width: 9
@@ -4434,7 +4489,7 @@ if TEM_TEMPO:
             long_mode: DOT
             text_font: roboto_m28
             styles: texto_claro
-            text: "Previsão do tempo"
+            text: {cq(T('previsao_tempo'))}
         - label:
             id: prev_sub
             x: 18
@@ -4514,13 +4569,13 @@ w(f"""    # ------------------------------------------------------------- config
             y: 10
             text_font: roboto_m28
             styles: texto_claro
-            text: "Configurações"
+            text: {cq(T('configuracoes'))}
         - label:
             x: 18
             y: 46
             text_font: roboto_17
             text_color: 0x7E8BA3
-            text: "Tela do painel"
+            text: {cq(T('tela_painel'))}
         - button:
             align: TOP_RIGHT
             x: -12
@@ -4543,7 +4598,7 @@ w(f"""    # ------------------------------------------------------------- config
             scrollable: false
             widgets:
               - label: {{ align: TOP_LEFT, x: 4, y: 4, text_font: mdi_30, text_color: 0x8E9BB3, text: "${{ic_brilho}}" }}
-              - label: {{ align: TOP_LEFT, x: 44, y: 8, text_font: roboto_24, text_color: 0x8E9BB3, text: "Brilho" }}
+              - label: {{ align: TOP_LEFT, x: 44, y: 8, text_font: roboto_24, text_color: 0x8E9BB3, text: {cq(T('brilho'))} }}
               - label: {{ id: cfg_brilho_txt, align: TOP_RIGHT, x: -6, y: 4, text_font: roboto_m28, styles: texto_claro, text: "" }}
               - slider:
                   id: cfg_brilho
@@ -4583,7 +4638,7 @@ w(f"""    # ------------------------------------------------------------- config
             scrollable: false
             widgets:
               - label: {{ align: TOP_LEFT, x: 4, y: 4, text_font: mdi_30, text_color: 0x8E9BB3, text: "${{ic_tempo}}" }}
-              - label: {{ align: TOP_LEFT, x: 44, y: 8, text_font: roboto_24, text_color: 0x8E9BB3, text: "Apagar a tela após" }}
+              - label: {{ align: TOP_LEFT, x: 44, y: 8, text_font: roboto_24, text_color: 0x8E9BB3, text: {cq(T('apagar_tela_apos'))} }}
               - label: {{ id: cfg_tempo_txt, align: TOP_RIGHT, x: -6, y: 4, text_font: roboto_m28, styles: texto_claro, text: "" }}
               - slider:
                   id: cfg_tempo

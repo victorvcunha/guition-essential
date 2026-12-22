@@ -1,4 +1,4 @@
-# Guition Essential 2026.12.6: pacote base (Guition ESP32-4848S040C_I, 4", 480x480, ST7701S + GT911, sem relés)
+# Guition Essential 2026.12.7: pacote base (Guition ESP32-4848S040C_I, 4", 480x480, ST7701S + GT911, sem relés)
 # Hardware, rede, fontes e as entidades fixas. Não depende das entidades do painel: é o mesmo para todos.
 # Usado como pacote remoto (packages > url) pelo arquivo do dispositivo, junto com a interface gerada pelo blueprint.
 # Substituições que o arquivo do dispositivo define: name, friendly_name, api_key, wifi_ssid, wifi_password, ha_url.
@@ -46,9 +46,10 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   comment: Guition Essential
+  min_version: 2026.12.0   # image: platform online_image (capa da mídia)
   project:
     name: victorvcunha.guition-essential
-    version: 2026.12.6
+    version: 2026.12.7
 
 esp32:
   variant: esp32s3
@@ -295,30 +296,37 @@ font:
     id: roboto_15
     size: 15
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto"
     id: roboto_17
     size: 17
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto"
     id: roboto_18
     size: 18
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto"
     id: roboto_24
     size: 24
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto@500"
     id: roboto_m17
     size: 17
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto@500"
     id: roboto_m20
     size: 20
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file: "gfonts://Roboto@500"
     id: roboto_m28
     size: 28
     glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true   # acentos combinantes do conjunto que a Roboto não tem
   - file:
       type: web
       url: https://raw.githubusercontent.com/Templarian/MaterialDesign-Webfont/master/fonts/materialdesignicons-webfont.ttf

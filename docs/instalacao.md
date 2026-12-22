@@ -1,5 +1,7 @@
 # Instalação
 
+[English](installation.md) · **Português**
+
 Este guia instala o Guition Essential numa **Guition ESP32-4848S040C_I** (sem base de relés), do zero até o painel
 funcionando no Home Assistant, e explica como atualizar depois.
 
@@ -16,8 +18,9 @@ remoto mudam juntos.
 
 ## O que é preciso
 
-- Home Assistant 2026.12 ou mais novo, com o **ESPHome Device Builder** (o app ESPHome) e o Wi-Fi já configurado nele
-  (as chaves `wifi_ssid` e `wifi_password` em **Secrets**, que o Device Builder cria na primeira vez que você o usa).
+- Home Assistant 2026.12 ou mais novo, com o **ESPHome Device Builder** (o app ESPHome) 2026.12 ou mais novo e o Wi-Fi
+  já configurado nele (as chaves `wifi_ssid` e `wifi_password` em **Secrets**, que o Device Builder cria na primeira vez
+  que você o usa).
 - Para a primeira gravação: um cabo **USB-C de dados** e um computador com Chrome ou Edge. Depois disso, as atualizações
   são feitas pela rede.
 
@@ -39,7 +42,12 @@ Uma notificação avisa que a integração foi instalada. O blueprint **Guition 
 1. Em **Blueprints**, clique em **Guition Essential** e crie uma automação.
 2. Em **Painel**, dê o **Nome do dispositivo** (letras minúsculas, números e hífens, como `painel-sala`) e o **Nome no
    Home Assistant**.
-3. Preencha as páginas de botões, o Resumo, o Protetor de tela e as Configurações Avançadas, e salve.
+3. Preencha as páginas de botões, o Resumo, o Protetor de tela e as Configurações Avançadas, e salve. Em
+   **Configurações Avançadas** > **Idioma do painel**, escolha português ou inglês; por padrão, o painel segue o idioma
+   do Home Assistant.
+
+O blueprint e as notificações da integração aparecem no idioma do Home Assistant (português se ele estiver em
+português; senão, inglês).
 
 Ao salvar, a integração gera o painel e cria o dispositivo no ESPHome Device Builder, com uma chave da API própria. Uma
 notificação avisa quando o painel foi criado, ou mostra o erro (uma entidade que não existe, por exemplo).
@@ -69,7 +77,7 @@ Se o Device Builder parar a compilação com "Killed signal ... cc1plus", faltou
 2. Na página do dispositivo (**Configurações** > **Dispositivos e serviços** > **ESPHome**), em **Configurar**, ative
    **Permitir que o dispositivo execute ações do Home Assistant**. Sem isso, os botões não acionam nada.
 
-Pronto: o painel mostra a primeira página de botões.
+Pronto: o painel mostra a página principal (por padrão, a primeira página de botões).
 
 ## Mudar as entidades
 
@@ -106,7 +114,7 @@ nele. A notificação avisa isso ao salvar a automação. Para passar para o for
    packages:
      base:
        url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.6  # versão do Guition Essential (a integração atualiza)
+       ref: v2026.12.7  # versão do Guition Essential (a integração atualiza)
        refresh: 1d
        files:
          - esphome/guition_essential.yaml

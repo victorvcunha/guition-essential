@@ -33,6 +33,31 @@ DOMAIN = "guition_essential"
 GERADOR = os.path.join(arquivos.PASTA, "gerar_painel.py")
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+# Mensagens da integração, no idioma do HA (português se o HA estiver em português; senão, inglês)
+MENSAGENS = {
+    "pt": {
+        "nome_invalido": "nome do dispositivo {nome!r} inválido: use letras minúsculas, números e hífens (até 32)",
+        "demorou": "o gerador demorou mais de 2 minutos e foi interrompido",
+        "instalado": "Guition Essential {versao} instalado. Crie uma automação a partir do blueprint \"Guition "
+                     "Essential\" (Configurações > Automações e cenas > Blueprints), uma por painel.",
+        "atualizado": "Guition Essential atualizado para {versao}. Os painéis foram gerados de novo: instale cada um no "
+                      "ESPHome Device Builder (\"Install\" > \"Wirelessly\").",
+    },
+    "en": {
+        "nome_invalido": "invalid device name {nome!r}: use lowercase letters, numbers and hyphens (up to 32)",
+        "demorou": "the generator took more than 2 minutes and was stopped",
+        "instalado": "Guition Essential {versao} installed. Create an automation from the \"Guition Essential\" "
+                     "blueprint (Settings > Automations & scenes > Blueprints), one per panel.",
+        "atualizado": "Guition Essential updated to {versao}. The panels were generated again: install each one in the "
+                      "ESPHome Device Builder (\"Install\" > \"Wirelessly\").",
+    },
+}
+
+
+def _msg(hass: HomeAssistant, chave: str, **valores) -> str:
+    return MENSAGENS[arquivos.idioma_blueprint(hass.config.language)][chave].format(**valores)
+
+
 SCHEMA_GERAR = vol.Schema(
     {
         vol.Required("config"): vol.Any(str, dict),
@@ -60,8 +85,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         nome = call.data["dispositivo"].strip().lower()
         resposta = {"returncode": 0, "stdout": "", "stderr": "", "dispositivo": ""}
         if not arquivos.NOME_RE.match(nome):
-            resposta.update(returncode=2, stderr=f"nome do dispositivo {nome!r} inválido: use letras minúsculas, "
-                                                 "números e hífens (até 32)")
+            resposta.update(returncode=2, stderr=_msg(hass, "nome_invalido", nome=nome))
             return resposta
         config_painel = call.data["config"]
         texto = config_painel if isinstance(config_painel, str) else json.dumps(config_painel, ensure_ascii=False)
@@ -69,6 +93,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         saida = os.path.join(pasta_esphome, "guition-essential", f"{nome}.yaml")
         processo = await asyncio.create_subprocess_exec(
             sys.executable, GERADOR, "--config-b64", base64.b64encode(texto.encode()).decode(), "--saida", saida,
+            "--idioma-ha", hass.config.language or "",
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
             env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
@@ -77,7 +102,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 saida_padrao, saida_erro = await processo.communicate()
         except TimeoutError:
             processo.kill()
-            resposta.update(returncode=1, stderr="o gerador demorou mais de 2 minutos e foi interrompido")
+            resposta.update(returncode=1, stderr=_msg(hass, "demorou"))
             return resposta
         resposta.update(returncode=processo.returncode,
                         stdout=saida_padrao.decode("utf-8", "replace").strip(),
@@ -87,7 +112,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 arquivos.criar_dispositivo, pasta_esphome, nome, call.data.get("nome_amigavel") or nome,
                 await _versao(hass), _ha_url(hass))
         else:
-            _LOGGER.warning("Painel %s não foi gerado: %s", nome, resposta["stderr"] or resposta["stdout"])
+            _LOGGER.warning("Panel %s was not generated: %s", nome, resposta["stderr"] or resposta["stdout"])
         return resposta
 
     hass.services.async_register(DOMAIN, "gerar", gerar, schema=SCHEMA_GERAR,
@@ -112,7 +137,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _sincronizar(hass: HomeAssistant) -> None:
     versao = await _versao(hass)
     destino = hass.config.path("blueprints", "automation", DOMAIN, "guition_essential.yaml")
-    mudou_blueprint = await hass.async_add_executor_job(arquivos.instalar_blueprint, destino)
+    mudou_blueprint = await hass.async_add_executor_job(arquivos.instalar_blueprint, destino,
+                                                         hass.config.language)
     refs = await hass.async_add_executor_job(arquivos.atualizar_refs, hass.config.path("esphome"), versao)
 
     loja = Store(hass, 1, DOMAIN)
@@ -121,14 +147,12 @@ async def _sincronizar(hass: HomeAssistant) -> None:
         await loja.async_save({"versao": versao})
 
     if anterior is None:
-        await _notificar(hass, f"Guition Essential {versao} instalado. Crie uma automação a partir do blueprint "
-                               "\"Guition Essential\" (Configurações > Automações e cenas > Blueprints), uma por painel.")
+        await _notificar(hass, _msg(hass, "instalado", versao=versao))
     elif anterior != versao or mudou_blueprint or refs:
         # O reload das automações faz o blueprint gerar os painéis de novo, com o gerador desta versão
         await hass.services.async_call("automation", "reload", blocking=True)
         if anterior != versao:
-            await _notificar(hass, f"Guition Essential atualizado para {versao}. Os painéis foram gerados de novo: "
-                                   "instale cada um no ESPHome Device Builder (\"Install\" > \"Wirelessly\").")
+            await _notificar(hass, _msg(hass, "atualizado", versao=versao))
 
 
 async def _notificar(hass: HomeAssistant, mensagem: str) -> None:

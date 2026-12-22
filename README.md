@@ -1,108 +1,113 @@
 # Guition Essential
 
-Painel de parede para o Home Assistant feito em **ESPHome + LVGL**, para a placa **Guition ESP32-4848S040C_I**: ESP32-S3, tela de 4" 480×480 ST7701S e touch capacitivo GT911.
+**English** · [Português](README.pt-BR.md)
 
-Instale a **integração Guition Essential pelo Marketplace** do Home Assistant. Ela traz um **blueprint**, que funciona como formulário: ao salvar a automação, a integração gera a interface do painel e cria o dispositivo no **ESPHome Device Builder**, onde ele é instalado com um clique. O firmware junta essa interface a um **pacote remoto** com o hardware, a rede e as fontes, baixado deste repositório. Quando a integração é atualizada pelo Marketplace, o blueprint, o gerador e a versão do pacote remoto mudam juntos.
+A wall panel for Home Assistant built with **ESPHome + LVGL**, for the **Guition ESP32-4848S040C_I** board: ESP32-S3, 4" 480×480 ST7701S screen and GT911 capacitive touch.
 
-## Começar
+Install the **Guition Essential integration from the Home Assistant Marketplace**. It ships a **blueprint** that works as a form: when you save the automation, the integration generates the panel's interface and creates the device in the **ESPHome Device Builder**, where you install it with one click. The firmware combines that interface with a **remote package** holding the hardware, network and fonts, downloaded from this repository. When the integration is updated from the Marketplace, the blueprint, the generator and the remote package version change together.
 
-- [Instalação](docs/instalacao.md): do zero até o painel funcionando, e como atualizar.
+## Getting started
 
-Resumo: no **Marketplace**, adicione `https://github.com/victorvcunha/guition-essential` como repositório personalizado (tipo Integração), baixe o Guition Essential, reinicie e adicione a integração. Crie uma automação a partir do blueprint **Guition Essential**, salve, e instale o painel pelo Device Builder (pelo cabo USB-C na primeira vez).
-- [Plano do blueprint](docs/plano-blueprint.md): decisões, etapas e o que ainda falta.
+In short: in the **Marketplace**, add `https://github.com/victorvcunha/guition-essential` as a custom repository (type Integration), download Guition Essential, restart and add the integration. Create an automation from the **Guition Essential** blueprint, save it, and install the panel from the Device Builder (over USB-C the first time).
 
-## Telas
+- [Installation](docs/installation.md): from scratch to a working panel, and how to update.
+- [Blueprint plan](docs/plano-blueprint.md) (in Portuguese): decisions, stages and what is still missing.
+
+## Screens
 
 | | | |
 | :-: | :-: | :-: |
-| <img src="docs/telas/botoes.png" width="240" alt="Página de botões"><br>Página de botões | <img src="docs/telas/resumo.png" width="240" alt="Resumo"><br>Resumo | <img src="docs/telas/previsao.png" width="240" alt="Previsão do tempo"><br>Previsão do tempo |
-| <img src="docs/telas/ar.png" width="240" alt="Ar-condicionado"><br>Ar-condicionado | <img src="docs/telas/ventilador.png" width="240" alt="Ventilador"><br>Ventilador | <img src="docs/telas/aspirador.png" width="240" alt="Aspirador"><br>Aspirador |
+| <img src="docs/telas/botoes.png" width="240" alt="Button page"><br>Button page | <img src="docs/telas/resumo.png" width="240" alt="Summary"><br>Summary | <img src="docs/telas/previsao.png" width="240" alt="Weather forecast"><br>Weather forecast |
+| <img src="docs/telas/ar.png" width="240" alt="Air conditioning"><br>Air conditioning | <img src="docs/telas/ventilador.png" width="240" alt="Fan"><br>Fan | <img src="docs/telas/aspirador.png" width="240" alt="Vacuum"><br>Vacuum |
 
-As imagens são simulações das telas, feitas a partir do layout e das cores do painel. Os ícones e algumas medidas podem diferir um pouco do aparelho.
+The images are simulations of the screens (in Portuguese), made from the panel's layout and colors. Icons and some measurements may differ slightly from the device.
 
-- **Páginas de botões:** até 4 páginas de 4×3 (as vazias ficam fora da navegação), com pontinhos no rodapé mostrando a página aberta. Uma linha com menos botões se divide entre eles: um ocupa a linha toda, dois ficam com metade cada. Qualquer entidade e qualquer ícone MDI. O **destaque** de cada botão é configurável como nos cards do Resumo (automático, em uso, em uso na cor de alerta, ou nunca). Sem nome no blueprint, o botão usa o nome da entidade sem o nome da área, que já aparece embaixo ("Luz Principal da Suíte Principal" vira "Luz Principal").
-  - **Luzes:** arco de brilho, ícone, estado, nome e área. Nos detalhes, roda de cores (só nas luzes com cor), barra de brilho, 6 temperaturas de cor prontas e o botão de efeitos (nas luzes que têm).
-  - **Mídia:** título e artista, controles, volume e a capa do álbum de fundo. O que o aparelho não suporta fica apagado.
-  - **Ar-condicionado:** temperatura e modos na largura toda; Ventilação e Oscilação em dois cards com o modo atual, que abrem a lista de escolha. Aceita vários aparelhos; nas Configurações Avançadas do blueprint dá para escolher os modos mostrados em cada um.
-  - **Persiana:** abrir, parar e fechar, barra de posição e posições prontas (0/25/50/75/100%).
-  - **Ventilador:** ligar, oscilação, modo (lista com os modos do aparelho), barra de velocidade e velocidades prontas.
-  - **Aspirador:** estado, bateria, iniciar/pausar, parar e voltar para a base.
-  - **Aquecedor de água:** temperatura alvo, modos e ligar/desligar.
-  - **Interruptor, botão, cena e script:** um card grande que alterna ou aciona com um toque.
-  - **Outros domínios** (fechadura, sensores...): mostram o estado em português e, quando dá, alternam com um toque.
-  - **Comportamento do toque:** o toque simples abre os detalhes ou alterna; o toque duplo faz o oposto. Um botão com **ação personalizada** avisa o HA quando é tocado (evento `esphome.guition_essential`), e a automação do blueprint executa a ação.
-- **Resumo:** relógio, data e uma grade 3×3 com 9 cards livres (uma linha com menos cards se divide entre eles). Cada card mostra o estado em português (porta "Aberta" em âmbar, persiana "Aberta 40%", ar "Resfriar  23°", sensor com a unidade), e o **destaque** de cada um é configurável (automático, em uso, alerta ou nunca). Uma entidade `weather` mostra a condição com o ícone do tempo e a temperatura. O toque abre os detalhes da entidade (opção por card), executa a ação personalizada ou alterna.
-- **Previsão do tempo:** aberta pelo card do tempo no Resumo, mostra 5 dias (deslize para os lados para trocar o dia): condição, máxima e mínima, chance e volume de chuva e vento. A automação do blueprint busca a previsão quando o painel pede (ao ligar, a cada 30 minutos e ao abrir a página).
-- **Protetor de tela:** depois do "Timeout Sleep", relógio grande, data, temperatura (se houver um sensor no blueprint) e até 4 linhas de sensores. O bloco muda de lugar a cada minuto, para não marcar a tela. Um toque acorda o painel na página de "Wake-up page". Os sensores de acordar (presença, movimento, porta) acordam o painel e não o deixam esmaecer nem dormir enquanto estiverem ligados.
-- **Configurações:** brilho da tela e tempo para dormir ("Display Brightness" e "Timeout Sleep").
+- **Button pages:** up to 4 pages of 4×3 (empty ones are left out of the navigation), with dots at the bottom showing the open page. A row with fewer buttons is split among them: one fills the whole row, two get half each. Any entity and any MDI icon. Each button's **highlight** can be set like the Summary cards (automatic, in use, in use in the alert color, or never). With no name in the blueprint, the button uses the entity's name without the area name, which is already shown below it ("Bedroom Main Light" becomes "Main Light").
+  - **Lights:** brightness arc, icon, state, name and area. In the details: color wheel (only on lights with color), brightness bar, 6 preset color temperatures and the effects button (on lights that have them).
+  - **Media:** title and artist, controls, volume and the album art as the background. What the device doesn't support is grayed out.
+  - **Air conditioning:** temperature and modes across the full width; Fan and Swing in two cards with the current mode, which open the list to choose from. Supports several devices; in the blueprint's Advanced Settings you can choose the modes shown for each one.
+  - **Cover:** open, stop and close, position bar and preset positions (0/25/50/75/100%).
+  - **Fan:** on/off, oscillation, mode (a list with the device's modes), speed bar and preset speeds.
+  - **Vacuum:** state, battery, start/pause, stop and return to dock.
+  - **Water heater:** target temperature, modes and on/off.
+  - **Switch, button, scene and script:** a big card that toggles or activates with one tap.
+  - **Other domains** (lock, sensors...): show the state in the panel's language and, when possible, toggle with one tap.
+  - **Tap behavior:** a single tap opens the details or toggles; a double tap does the opposite. A button with a **custom action** tells HA when it is tapped (event `esphome.guition_essential`), and the blueprint's automation runs the action.
+- **Summary:** clock, date and a 3×3 grid with 9 free cards (a row with fewer cards is split among them). Each card shows the state in the panel's language (door "Open" in amber, cover "Open 40%", air conditioning "Cool  23°", sensor with its unit), and each card's **highlight** can be set (automatic, in use, alert or never). A `weather` entity shows the condition with the weather icon and the temperature. A tap opens the entity's details (an option per card), runs the custom action or toggles.
+- **Weather forecast:** opened from the weather card on the Summary, it shows 5 days (swipe sideways to change the day): condition, high and low, chance and amount of rain, and wind. The blueprint's automation fetches the forecast when the panel asks for it (at boot, every 30 minutes and when the page opens).
+- **Screensaver:** after "Timeout Sleep", a big clock, date, temperature (if there is a sensor in the blueprint) and up to 4 sensor lines. The block moves every minute so it doesn't mark the screen. A tap wakes the panel on the "Wake-up page". The wake-up sensors (presence, motion, door) wake the panel and keep it from dimming or sleeping while they are on.
+- **Settings:** screen brightness and time to sleep ("Display Brightness" and "Timeout Sleep").
+- **Language:** English or Portuguese, in the blueprint's Advanced Settings (by default, the Home Assistant language). It changes the on-screen text, the numbers (point or comma), the date and the clock: 12-hour with AM/PM in English, 24-hour in Portuguese. The blueprint and the integration's notifications follow the Home Assistant language.
 
-**Navegação:** deslize para os lados troca as páginas de botões, em loop. Deslize para baixo abre o Resumo; para cima, volta. No Resumo, deslizar para os lados leva à página principal, escolhida no blueprint.
+**Navigation:** swiping sideways changes the button pages, in a loop. Swiping down opens the Summary; swiping up goes back. On the Summary, swiping sideways goes to the main page, chosen in the blueprint.
 
-**Tempos sem toque** (como no NSPanel Essential; 0 = nunca):
+**Idle timeouts** (as in NSPanel Essential; 0 = never):
 
-- **Timeout Page:** volta à página principal (escolhida no blueprint; por padrão, a primeira página de botões).
-- **Timeout Dimming:** esmaece a tela para o brilho "Dimdown". Um toque volta ao brilho normal.
-- **Timeout Sleep:** abre o protetor de tela, no brilho "Sleep" (0 = apagada).
+- **Timeout Page:** goes back to the main page (chosen in the blueprint; by default, the first button page).
+- **Timeout Dimming:** dims the screen to the "Dimdown" brightness. A tap brings back the normal brightness.
+- **Timeout Sleep:** opens the screensaver, at the "Sleep" brightness (0 = off).
 
-**Limites que ainda existem:** no máximo uma persiana, e pelo menos uma luz. O gerador recusa uma configuração fora disso com uma mensagem clara.
+**Limits that still exist:** at most one cover, and at least one light. The generator rejects a configuration outside these with a clear message.
 
-## Entidades no Home Assistant
+## Entities in Home Assistant
 
-Os nomes são os mesmos do NSPanel Essential, para que as entidades dos dois painéis sigam o mesmo padrão.
+The names are the same as in NSPanel Essential (in English, in both languages), so the entities of both panels follow the same pattern. "Current Page" and "Detailed Entity" are only published when the value changes.
 
-| Entidade | Tipo | O que faz |
+| Entity | Type | What it does |
 | :- | :- | :- |
-| Display Brightness | number (config) | Brilho da tela em uso (1–100%) |
-| Display Brightness Dimdown | number (config) | Brilho da tela esmaecida (1–100%) |
-| Display Brightness Sleep | number (config) | Brilho do protetor de tela (0–100%; 0 = apagada) |
-| Timeout Page | number (config) | Segundos sem toque até voltar à página principal |
-| Timeout Dimming | number (config) | Segundos sem toque até esmaecer |
-| Timeout Sleep | number (config) | Segundos sem toque até abrir o protetor de tela |
-| Wake-up page | select (config) | Página ao acordar: `buttonpage01` a `buttonpage04` (as que existem) ou `resumo` |
-| Current Page | sensor | Página aberta: `buttonpage01` a `buttonpage04`, `resumo`, `previsao`, `luz`, `midia`, `ar`, `persiana`, `ventilador`, `aspirador`, `aquecedor`, `interruptor`, `configuracoes`, ou `screensaver` |
-| Detailed Entity | sensor | `entity_id` aberto nos detalhes (vazio fora deles) |
-| Device Name | sensor (diagnóstico) | Nome do painel no formato das ações `esphome.*` |
-| Version - Firmware | sensor (diagnóstico) | Versão do firmware (`VERSAO` no gerador) |
-| Restart | button | Reinicia o painel |
-| Factory reset | button (desativado por padrão) | Apaga as configurações salvas |
+| Display Brightness | number (config) | Screen brightness in use (1–100%) |
+| Display Brightness Dimdown | number (config) | Dimmed screen brightness (1–100%) |
+| Display Brightness Sleep | number (config) | Screensaver brightness (0–100%; 0 = off) |
+| Timeout Page | number (config) | Seconds without a touch until going back to the main page |
+| Timeout Dimming | number (config) | Seconds without a touch until dimming |
+| Timeout Sleep | number (config) | Seconds without a touch until the screensaver opens |
+| Wake-up page | select (config) | Page on wake-up: `buttonpage01` to `buttonpage04` (the ones that exist) or `resumo` |
+| Current Page | sensor | Open page: `buttonpage01` to `buttonpage04`, `resumo`, `previsao`, `luz`, `midia`, `ar`, `persiana`, `ventilador`, `aspirador`, `aquecedor`, `interruptor`, `configuracoes`, or `screensaver` |
+| Detailed Entity | sensor | `entity_id` open in the details (empty outside them) |
+| Device Name | sensor (diagnostic) | Panel name in the format of the `esphome.*` actions |
+| Version - Firmware | sensor (diagnostic) | Firmware version (`VERSAO` in the generator) |
+| Restart | button | Restarts the panel |
+| Factory reset | button (disabled by default) | Erases the saved settings |
 
-Do NSPanel ficaram de fora só as entidades de hardware que a placa não tem (relés, botões físicos, sensor de temperatura) e as do Nextion e do blueprint (TFT, "Version - TFT" e "Version - Blueprint").
+The page values of "Current Page" and "Wake-up page" are the same in both languages (summary, forecast, light, media, air conditioning, cover, fan, vacuum, water heater, switch and settings), so automations keep working if you change the language. Left out from NSPanel are only the hardware entities this board doesn't have (relays, physical buttons, temperature sensor) and the Nextion and blueprint ones (TFT, "Version - TFT" and "Version - Blueprint").
 
-## Arquivos
+## Files
 
-| Arquivo | O que é |
+| File | What it is |
 | :- | :- |
-| `custom_components/guition_essential/` | **A integração**, que o Marketplace instala: a ação `guition_essential.gerar`, o gerador (`gerar_painel.py`), os ícones (`mdi_icones.json`) e o blueprint |
-| `esphome/guition_essential.yaml` | **Pacote base** (remoto): hardware, rede, fontes e as entidades fixas. O mesmo para todos os painéis. Gerado |
-| `painel-quarto-principal.yaml` | **Interface** do painel de exemplo: páginas, sensores e scripts das entidades. Gerado |
-| `exemplos/dispositivo.yaml` | Modelo do arquivo do dispositivo (a integração cria um igual) |
-| `dispositivo-local.yaml` | O mesmo, com o pacote base local: é o que o CI valida e compila |
-| `gerar_painel.py` | Atalho para o gerador da integração, para usar no repositório |
-| `gerar_blueprint.py` | Gera o blueprint, dentro da integração |
-| `config/quarto-principal.json` | A configuração do painel de exemplo, no formato que o blueprint manda |
-| `hacs.json` | Dados do repositório para o Marketplace |
+| `custom_components/guition_essential/` | **The integration**, which the Marketplace installs: the `guition_essential.gerar` action, the generator (`gerar_painel.py`), the on-screen text in English and Portuguese (`textos.json`), the icons (`mdi_icones.json`) and the blueprint in both languages |
+| `esphome/guition_essential.yaml` | **Base package** (remote): hardware, network, fonts and the fixed entities. The same for every panel. Generated |
+| `painel-quarto-principal.yaml` | **Interface** of the example panel: pages, sensors and scripts for the entities. Generated |
+| `exemplos/dispositivo.yaml` | Template for the device file (the integration creates the same one) |
+| `dispositivo-local.yaml` | The same, with the local base package: it is what CI validates and compiles |
+| `gerar_painel.py` | Shortcut to the integration's generator, for use in the repository |
+| `gerar_blueprint.py` | Generates the blueprint (in English and Portuguese), inside the integration |
+| `config/quarto-principal.json` | The example panel's configuration, in the format the blueprint sends |
+| `hacs.json` | Repository data for the Marketplace |
 
-## Sem o Home Assistant
+## Without Home Assistant
 
-1. Edite `config/quarto-principal.json` (mesmo formato que o blueprint manda; qualquer ícone de `custom_components/guition_essential/mdi_icones.json`).
-2. Gere com `python3 gerar_painel.py` (ou `--config outro.json --saida outro.yaml`).
-3. Copie `secrets.example.yaml` para `secrets.yaml`, preencha, e compile e instale o `dispositivo-local.yaml` com o ESPHome.
+1. Edit `config/quarto-principal.json` (the same format the blueprint sends; any icon from `custom_components/guition_essential/mdi_icones.json`; `"idioma": "en"` for English).
+2. Generate with `python3 gerar_painel.py` (or `--config other.json --saida other.yaml`).
+3. Copy `secrets.example.yaml` to `secrets.yaml`, fill it in, then compile and install `dispositivo-local.yaml` with ESPHome.
 
-## Mudando o código
+## Changing the code
 
-- O gerador fica em `custom_components/guition_essential/gerar_painel.py` (o `gerar_painel.py` da raiz é um atalho). Ele gera a interface e o pacote base; `gerar_blueprint.py` gera o blueprint. Nenhum arquivo gerado é editado à mão, e o CI confere se batem com os geradores.
-- O gerador roda dentro do HA, como subprocesso da integração, então só usa a biblioteca padrão do Python. O que mexe em arquivos na integração fica em `arquivos.py`, sem nada do HA, para poder ser testado fora dele.
-- O que não depende das entidades vai para o pacote base: o gerador separa as duas partes (`SECOES_BASE`), e o pacote tem de sair igual para qualquer configuração.
-- **Versão:** `VERSAO` no gerador e `version` no `manifest.json` da integração, sempre iguais (o CI confere). Ao compilar, a interface confere se o pacote base é da mesma versão. Uma versão nova pede uma tag `vAAAA.MM.N` e uma release no GitHub: a tag é o `ref:` do pacote remoto, e o Marketplace oferece as releases como atualizações.
+- The generator lives in `custom_components/guition_essential/gerar_painel.py` (the `gerar_painel.py` at the root is a shortcut). It generates the interface and the base package; `gerar_blueprint.py` generates the blueprint in English and Portuguese. No generated file is edited by hand, and CI checks that they match the generators.
+- **Languages:** the on-screen text lives in `textos.json` (`pt` and `en`, with the same keys); the generator has no visible text written in the code. The blueprint text sits side by side in `gerar_blueprint.py`. CI also generates and compiles a panel in English.
+- The generator runs inside HA, as a subprocess of the integration, so it only uses the Python standard library. What touches files in the integration lives in `arquivos.py`, with nothing from HA, so it can be tested outside it.
+- What doesn't depend on the entities goes into the base package: the generator splits the two parts (`SECOES_BASE`), and the package must come out the same for any configuration.
+- **Version:** `VERSAO` in the generator and `version` in the integration's `manifest.json`, always equal (CI checks). When compiling, the interface checks that the base package is the same version. A new version needs a `vYYYY.MM.N` tag and a GitHub release: the tag is the remote package's `ref:`, and the Marketplace offers the releases as updates.
+- The code, comments and the project's internal notes are in Portuguese.
 
-## Detalhes técnicos
+## Technical details
 
-- ESPHome **2026.11.3** (ESP-IDF 5.5, LVGL 9). O CI valida e compila com essa versão a cada push.
-- Tela: `mipi_rgb`, modelo `GUITION-4848S040`, `rotation: 90` (cabo para baixo); touch calibrado de 0 a 479, com `mirror_x` e `mirror_y`.
-- Desempenho: CPU a 240 MHz e `compiler_optimization: PERF`. A compilação precisa de uns 3–4 GB de RAM livres; com menos, use `SIZE`. `flash_chip: boya`.
-- Visual: fundo preto (`#000000`) e fontes Roboto de 17 a 28 px no texto (o nome e a área do botão ficam em 17 e 15), além dos números grandes.
-- Ícones: Material Design Icons; os fixos estão nas substituições `ic_*` do pacote base, e os da configuração nas `icm_*` da interface.
+- ESPHome **2026.12.2** or newer (the minimum is 2026.12.0; ESP-IDF 6.1, LVGL 9). CI validates and compiles with this version on every push.
+- Screen: `mipi_rgb`, model `GUITION-4848S040`, `rotation: 90` (cable down); touch calibrated from 0 to 479, with `mirror_x` and `mirror_y`.
+- Performance: CPU at 240 MHz and `compiler_optimization: PERF`. Compiling needs about 3–4 GB of free RAM; with less, use `SIZE`. `flash_chip: boya`.
+- Look: black background (`#000000`) and Roboto fonts from 17 to 28 px for text (the button name and area are 17 and 15), plus the big numbers.
+- Icons: Material Design Icons; the fixed ones are in the base package's `ic_*` substitutions, and the configured ones in the interface's `icm_*`.
 
-## Licença
+## License
 
 MIT

@@ -1,0 +1,605 @@
+{
+  "_sobre": "Textos da tela do painel, por idioma. As chaves das tabelas são os valores do Home Assistant; o gerador usa a mesma ordem nos dois idiomas. Ao mudar, rode o gerador.",
+  "pt": {
+    "ui": {
+      "ligado": "Ligado",
+      "desligado": "Desligado",
+      "ligada": "Ligada",
+      "desligada": "Desligada",
+      "ligado_pct": "Ligado %d%%",
+      "ligar": "Ligar",
+      "desligar": "Desligar",
+      "tocando": "Tocando",
+      "pausado": "Pausado",
+      "nada_tocando": "Nada tocando",
+      "abrindo": "Abrindo",
+      "fechando": "Fechando",
+      "aberta": "Aberta",
+      "fechada": "Fechada",
+      "parcial": "Parcial",
+      "abrir": "Abrir",
+      "parar": "Parar",
+      "fechar": "Fechar",
+      "abertura": "Abertura",
+      "auto": "Auto",
+      "modo": "Modo",
+      "efeito": "Efeito",
+      "brilho": "Brilho",
+      "velocidade": "Velocidade",
+      "ventilacao": "Ventilação",
+      "oscilacao": "Oscilação",
+      "oscilacao_ve": "Oscilação",
+      "ambiente_c": "Ambiente %s °C",
+      "atual_c": "Atual %d °C",
+      "bateria_pct": "Bateria %d%%",
+      "iniciar": "Iniciar",
+      "pausar": "Pausar",
+      "base": "Base",
+      "rodando": "Rodando",
+      "acionar": "Acionar",
+      "indisp": "Indisp.",
+      "hoje": "Hoje",
+      "amanha": "Amanhã",
+      "sem_previsao": "Sem previsão",
+      "chuva": "Chuva",
+      "precipitacao": "Precipitação",
+      "vento": "Vento",
+      "previsao_tempo": "Previsão do tempo",
+      "resumo": "Resumo",
+      "configuracoes": "Configurações",
+      "tela_painel": "Tela do painel",
+      "apagar_tela_apos": "Apagar a tela após",
+      "nunca": "Nunca"
+    },
+    "ar_modos": {
+      "auto": "Auto",
+      "cool": "Resfriar",
+      "dry": "Secar",
+      "fan_only": "Ventilar",
+      "heat": "Aquecer"
+    },
+    "ar_fans": {
+      "auto": "Auto",
+      "min": "Mín",
+      "low": "Baixo",
+      "medium": "Médio",
+      "high": "Alto",
+      "max": "Máx"
+    },
+    "ar_swing": {
+      "off": "Parado",
+      "vertical": "Vertical",
+      "horizontal": "Horizontal",
+      "both": "Ambos"
+    },
+    "tempo": {
+      "clear-night": "Céu limpo",
+      "cloudy": "Nublado",
+      "exceptional": "Alerta",
+      "fog": "Neblina",
+      "hail": "Granizo",
+      "lightning": "Raios",
+      "lightning-rainy": "Tempestade",
+      "partlycloudy": "Nuvens",
+      "pouring": "Chuva forte",
+      "rainy": "Chuva",
+      "snowy": "Neve",
+      "snowy-rainy": "Neve e chuva",
+      "sunny": "Ensolarado",
+      "windy": "Ventania",
+      "windy-variant": "Vento"
+    },
+    "estados": {
+      "on": "Ligado",
+      "off": "Desligado",
+      "open": "Aberta",
+      "closed": "Fechada",
+      "opening": "Abrindo",
+      "closing": "Fechando",
+      "locked": "Trancada",
+      "unlocked": "Destrancada",
+      "locking": "Trancando",
+      "unlocking": "Destrancando",
+      "jammed": "Travada",
+      "home": "Em casa",
+      "not_home": "Fora",
+      "heat": "Aquecer",
+      "cool": "Resfriar",
+      "heat_cool": "Auto",
+      "auto": "Auto",
+      "dry": "Secar",
+      "fan_only": "Ventilar",
+      "playing": "Tocando",
+      "paused": "Pausado",
+      "idle": "Parado",
+      "standby": "Em espera",
+      "buffering": "Carregando",
+      "cleaning": "Limpando",
+      "docked": "Na base",
+      "returning": "Voltando",
+      "mowing": "Cortando",
+      "active": "Ativo",
+      "disarmed": "Desarmado",
+      "armed_home": "Em casa",
+      "armed_away": "Ausente",
+      "armed_night": "Noturno",
+      "armed_vacation": "Férias",
+      "armed_custom_bypass": "Armado",
+      "arming": "Armando",
+      "pending": "Pendente",
+      "triggered": "Disparado",
+      "error": "Erro",
+      "eco": "Eco",
+      "electric": "Elétrico",
+      "gas": "Gás",
+      "heat_pump": "Bomba de calor",
+      "high_demand": "Alta demanda",
+      "performance": "Desempenho"
+    },
+    "binary_sensor": {
+      "battery": [
+        "Baixa",
+        "Normal"
+      ],
+      "battery_charging": [
+        "Carregando",
+        "Sem carga"
+      ],
+      "carbon_monoxide": [
+        "Detectado",
+        "Normal"
+      ],
+      "cold": [
+        "Frio",
+        "Normal"
+      ],
+      "connectivity": [
+        "Conectado",
+        "Desconectado"
+      ],
+      "door": [
+        "Aberta",
+        "Fechada"
+      ],
+      "garage_door": [
+        "Aberto",
+        "Fechado"
+      ],
+      "gas": [
+        "Detectado",
+        "Normal"
+      ],
+      "heat": [
+        "Quente",
+        "Normal"
+      ],
+      "light": [
+        "Claro",
+        "Escuro"
+      ],
+      "lock": [
+        "Destrancada",
+        "Trancada"
+      ],
+      "moisture": [
+        "Molhado",
+        "Seco"
+      ],
+      "motion": [
+        "Movimento",
+        "Parado"
+      ],
+      "moving": [
+        "Movendo",
+        "Parado"
+      ],
+      "occupancy": [
+        "Ocupado",
+        "Livre"
+      ],
+      "opening": [
+        "Aberto",
+        "Fechado"
+      ],
+      "presence": [
+        "Presente",
+        "Ausente"
+      ],
+      "problem": [
+        "Problema",
+        "OK"
+      ],
+      "running": [
+        "Rodando",
+        "Parado"
+      ],
+      "safety": [
+        "Inseguro",
+        "Seguro"
+      ],
+      "smoke": [
+        "Fumaça",
+        "Normal"
+      ],
+      "sound": [
+        "Som",
+        "Silêncio"
+      ],
+      "tamper": [
+        "Violado",
+        "Normal"
+      ],
+      "update": [
+        "Disponível",
+        "Atualizado"
+      ],
+      "vibration": [
+        "Vibrando",
+        "Parado"
+      ],
+      "window": [
+        "Aberta",
+        "Fechada"
+      ]
+    },
+    "dias": [
+      "Domingo",
+      "Segunda",
+      "Terça",
+      "Quarta",
+      "Quinta",
+      "Sexta",
+      "Sábado"
+    ],
+    "dias_data": [
+      "domingo",
+      "segunda",
+      "terça",
+      "quarta",
+      "quinta",
+      "sexta",
+      "sábado"
+    ],
+    "meses": [
+      "jan",
+      "fev",
+      "mar",
+      "abr",
+      "mai",
+      "jun",
+      "jul",
+      "ago",
+      "set",
+      "out",
+      "nov",
+      "dez"
+    ],
+    "formato": {
+      "decimal": ",",
+      "relogio_12h": false,
+      "data_mes_antes": false
+    },
+    "erros": {
+      "prefixo": "Erro na configuração do painel: ",
+      "json": "base64 ou JSON inválido ({e})",
+      "versao": "versão {v} da configuração; este gerador entende a versão 1",
+      "idioma": "idioma {i} desconhecido (use pt ou en)",
+      "toque": "toque {t}: use \"detalhes\" ou \"alternar\"",
+      "icone": "{ent}: o ícone mdi:{nome} não existe (confira em https://pictogrammers.com/library/mdi/)",
+      "paginas": "são 4 páginas de 12 botões",
+      "chave": "chave {c} inválida",
+      "entidade": "entidade {e} inválida",
+      "destaque_botao": "botão {b}: destaque {d} (use auto, ativo, alerta ou nunca)",
+      "sem_botoes": "nenhum botão configurado",
+      "so_um": "por enquanto o painel aceita só um {d}",
+      "cards": "o Resumo tem 9 cards",
+      "destaque_card": "card {n}: destaque {d} (use auto, ativo, alerta ou nunca)",
+      "cor": "cor {v} inválida (use #RRGGBB)",
+      "entidade_em": "{onde}: entidade {e} inválida",
+      "linhas_pt": "o protetor de tela tem até 4 linhas",
+      "sem_luz": "por enquanto o painel precisa de pelo menos uma luz",
+      "pacote_versao": "Guition Essential: a interface foi gerada para a versao @VERSAO@, mas o pacote base e de outra versao. Use o gerar_painel.py da mesma versao do ref: do pacote remoto."
+    }
+  },
+  "en": {
+    "ui": {
+      "ligado": "On",
+      "desligado": "Off",
+      "ligada": "On",
+      "desligada": "Off",
+      "ligado_pct": "On %d%%",
+      "ligar": "Turn on",
+      "desligar": "Turn off",
+      "tocando": "Playing",
+      "pausado": "Paused",
+      "nada_tocando": "Nothing playing",
+      "abrindo": "Opening",
+      "fechando": "Closing",
+      "aberta": "Open",
+      "fechada": "Closed",
+      "parcial": "Partly open",
+      "abrir": "Open",
+      "parar": "Stop",
+      "fechar": "Close",
+      "abertura": "Position",
+      "auto": "Auto",
+      "modo": "Mode",
+      "efeito": "Effect",
+      "brilho": "Brightness",
+      "velocidade": "Speed",
+      "ventilacao": "Fan",
+      "oscilacao": "Swing",
+      "oscilacao_ve": "Oscillate",
+      "ambiente_c": "Room %s °C",
+      "atual_c": "Now %d °C",
+      "bateria_pct": "Battery %d%%",
+      "iniciar": "Start",
+      "pausar": "Pause",
+      "base": "Dock",
+      "rodando": "Running",
+      "acionar": "Activate",
+      "indisp": "Unavail.",
+      "hoje": "Today",
+      "amanha": "Tomorrow",
+      "sem_previsao": "No forecast",
+      "chuva": "Rain",
+      "precipitacao": "Precipitation",
+      "vento": "Wind",
+      "previsao_tempo": "Weather forecast",
+      "resumo": "Summary",
+      "configuracoes": "Settings",
+      "tela_painel": "Panel screen",
+      "apagar_tela_apos": "Turn off the screen after",
+      "nunca": "Never"
+    },
+    "ar_modos": {
+      "auto": "Auto",
+      "cool": "Cool",
+      "dry": "Dry",
+      "fan_only": "Fan",
+      "heat": "Heat"
+    },
+    "ar_fans": {
+      "auto": "Auto",
+      "min": "Min",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "max": "Max"
+    },
+    "ar_swing": {
+      "off": "Off",
+      "vertical": "Vertical",
+      "horizontal": "Horizontal",
+      "both": "Both"
+    },
+    "tempo": {
+      "clear-night": "Clear night",
+      "cloudy": "Cloudy",
+      "exceptional": "Exceptional",
+      "fog": "Fog",
+      "hail": "Hail",
+      "lightning": "Lightning",
+      "lightning-rainy": "Thunderstorm",
+      "partlycloudy": "Partly cloudy",
+      "pouring": "Pouring",
+      "rainy": "Rainy",
+      "snowy": "Snowy",
+      "snowy-rainy": "Sleet",
+      "sunny": "Sunny",
+      "windy": "Windy",
+      "windy-variant": "Breezy"
+    },
+    "estados": {
+      "on": "On",
+      "off": "Off",
+      "open": "Open",
+      "closed": "Closed",
+      "opening": "Opening",
+      "closing": "Closing",
+      "locked": "Locked",
+      "unlocked": "Unlocked",
+      "locking": "Locking",
+      "unlocking": "Unlocking",
+      "jammed": "Jammed",
+      "home": "Home",
+      "not_home": "Away",
+      "heat": "Heat",
+      "cool": "Cool",
+      "heat_cool": "Auto",
+      "auto": "Auto",
+      "dry": "Dry",
+      "fan_only": "Fan",
+      "playing": "Playing",
+      "paused": "Paused",
+      "idle": "Idle",
+      "standby": "Standby",
+      "buffering": "Buffering",
+      "cleaning": "Cleaning",
+      "docked": "Docked",
+      "returning": "Returning",
+      "mowing": "Mowing",
+      "active": "Active",
+      "disarmed": "Disarmed",
+      "armed_home": "Armed home",
+      "armed_away": "Armed away",
+      "armed_night": "Armed night",
+      "armed_vacation": "Vacation",
+      "armed_custom_bypass": "Armed",
+      "arming": "Arming",
+      "pending": "Pending",
+      "triggered": "Triggered",
+      "error": "Error",
+      "eco": "Eco",
+      "electric": "Electric",
+      "gas": "Gas",
+      "heat_pump": "Heat pump",
+      "high_demand": "High demand",
+      "performance": "Performance"
+    },
+    "binary_sensor": {
+      "battery": [
+        "Low",
+        "Normal"
+      ],
+      "battery_charging": [
+        "Charging",
+        "Not charging"
+      ],
+      "carbon_monoxide": [
+        "Detected",
+        "Clear"
+      ],
+      "cold": [
+        "Cold",
+        "Normal"
+      ],
+      "connectivity": [
+        "Connected",
+        "Disconnected"
+      ],
+      "door": [
+        "Open",
+        "Closed"
+      ],
+      "garage_door": [
+        "Open",
+        "Closed"
+      ],
+      "gas": [
+        "Detected",
+        "Clear"
+      ],
+      "heat": [
+        "Hot",
+        "Normal"
+      ],
+      "light": [
+        "Light",
+        "Dark"
+      ],
+      "lock": [
+        "Unlocked",
+        "Locked"
+      ],
+      "moisture": [
+        "Wet",
+        "Dry"
+      ],
+      "motion": [
+        "Motion",
+        "Clear"
+      ],
+      "moving": [
+        "Moving",
+        "Stopped"
+      ],
+      "occupancy": [
+        "Occupied",
+        "Clear"
+      ],
+      "opening": [
+        "Open",
+        "Closed"
+      ],
+      "presence": [
+        "Home",
+        "Away"
+      ],
+      "problem": [
+        "Problem",
+        "OK"
+      ],
+      "running": [
+        "Running",
+        "Not running"
+      ],
+      "safety": [
+        "Unsafe",
+        "Safe"
+      ],
+      "smoke": [
+        "Smoke",
+        "Clear"
+      ],
+      "sound": [
+        "Sound",
+        "Clear"
+      ],
+      "tamper": [
+        "Tampered",
+        "Clear"
+      ],
+      "update": [
+        "Update",
+        "Up to date"
+      ],
+      "vibration": [
+        "Vibration",
+        "Clear"
+      ],
+      "window": [
+        "Open",
+        "Closed"
+      ]
+    },
+    "dias": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "dias_data": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "meses": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "formato": {
+      "decimal": ".",
+      "relogio_12h": true,
+      "data_mes_antes": true
+    },
+    "erros": {
+      "prefixo": "Panel configuration error: ",
+      "json": "invalid base64 or JSON ({e})",
+      "versao": "configuration version {v}; this generator understands version 1",
+      "idioma": "unknown language {i} (use pt or en)",
+      "toque": "tap behavior {t}: use \"detalhes\" or \"alternar\"",
+      "icone": "{ent}: the icon mdi:{nome} does not exist (see https://pictogrammers.com/library/mdi/)",
+      "paginas": "there must be 4 pages of 12 buttons",
+      "chave": "invalid key {c}",
+      "entidade": "invalid entity {e}",
+      "destaque_botao": "button {b}: highlight {d} (use auto, ativo, alerta or nunca)",
+      "sem_botoes": "no buttons configured",
+      "so_um": "for now the panel accepts only one {d}",
+      "cards": "the Summary must have 9 cards",
+      "destaque_card": "card {n}: highlight {d} (use auto, ativo, alerta or nunca)",
+      "cor": "invalid color {v} (use #RRGGBB)",
+      "entidade_em": "{onde}: invalid entity {e}",
+      "linhas_pt": "the screensaver has up to 4 lines",
+      "sem_luz": "for now the panel needs at least one light",
+      "pacote_versao": "Guition Essential: the interface was generated for version @VERSAO@, but the base package is from another version. Use the gerar_painel.py of the same version as the ref: of the remote package."
+    }
+  }
+}
