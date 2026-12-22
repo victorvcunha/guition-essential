@@ -149,6 +149,25 @@ def nome_sem_area(nome, areas):
 
 if len(CONFIG.get("paginas") or []) != 4 or any(len(p) != 12 for p in CONFIG["paginas"]):
     erro("são 4 páginas de 12 botões")
+# Destaque de botões e cards: auto (ligado, aberto; alerta em âmbar), ativo (em uso, em ciano),
+# alerta (em uso, em âmbar) ou nunca
+DESTAQUES = ("auto", "ativo", "alerta", "nunca")
+
+
+def cpp_destaque(tabela, i, btn, em_uso, alerta="false", lig="lig"):
+    """C++ que liga o destaque do botão btn: 0 = normal, 1 = ciano, 2 = âmbar (a borda do estado marcado)."""
+    return f"""static const uint8_t p_bdest[] = {carr([str(DESTAQUES.index(x)) for x in tabela] or ["0"])};
+{{
+  const bool p_uso = {em_uso};
+  int p_est = {alerta} ? 2 : ({lig} ? 1 : 0);
+  if (p_bdest[{i}] == 1) p_est = p_uso ? 1 : 0;
+  else if (p_bdest[{i}] == 2) p_est = p_uso ? 2 : 0;
+  else if (p_bdest[{i}] == 3) p_est = 0;
+  lv_obj_set_state({btn}, LV_STATE_CHECKED, p_est > 0);
+  lv_obj_set_style_border_color({btn}, lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+}}"""
+
+
 BOTOES = []  # todos os botões configurados, na ordem das páginas
 for _pag, _slots in enumerate(CONFIG["paginas"]):
     for _pos, _slot in enumerate(_slots):
@@ -169,6 +188,9 @@ for _pag, _slots in enumerate(CONFIG["paginas"]):
         b["nome"] = (b.get("nome") or nome_sem_area(b.get("nome_ha"), [b.get("area_ha"), b["area"]])
                      or b["entidade"].split(".")[1]).replace('"', "'")
         b["acao"] = bool(b.get("acao"))
+        b["destaque"] = b.get("destaque") or "auto"
+        if b["destaque"] not in DESTAQUES:
+            erro(f"botão {b['botao']}: destaque {b['destaque']!r} (use auto, ativo, alerta ou nunca)")
         b["ic"] = icone(b)
         BOTOES.append(b)
 if not BOTOES:
@@ -206,7 +228,7 @@ TEM_VE, TEM_AS, TEM_AQ = bool(_ves), bool(_ass), bool(_aqs)
 # chave, entity_id, nome, ambiente, ícone, brilho, temperatura, cor, kmin, kmax, efeitos
 LUZES = [modelo_luz(b) for b in _luzes]
 TEM_EFEITOS = any(l[10] for l in LUZES)
-TEM_LISTA = TEM_EFEITOS or TEM_VE   # a lista de escolha existe quando alguém pode abri-la
+TEM_LISTA = TEM_EFEITOS or TEM_VE   # a lista de escolha existe quando alguém pode abri-la (o ar entra abaixo)
 # chave, entity_id, nome, ambiente, ícone, volume por barra (volume_set), volume por +/- , anterior/próxima
 MEDIA = [modelo_media(b) for b in _mps]
 
@@ -233,6 +255,7 @@ NA = len(ARS)
 AR_MODOS = [m for m in AR_MODOS_CONHECIDOS if any(m[0] in a["modos"] for a in ARS)]
 AR_FANS = [f for f in AR_FANS_CONHECIDOS if any(f[0] in a["fans"] for a in ARS)]
 AR_SWING = [w for w in AR_SWING_CONHECIDOS if any(w[0] in a["swings"] for a in ARS)]
+TEM_LISTA = TEM_LISTA or bool(AR_FANS) or bool(AR_SWING)   # Ventilação e Oscilação do ar abrem a lista
 # Sem persiana, os valores abaixo só preenchem o código que é removido no fim (marca @@PE)
 _pe = _pes[0] if TEM_PE else {"chave": "persiana", "entidade": "cover.ausente", "nome": "Persiana", "area": "",
                               "ic": "ic_persiana"}
@@ -393,7 +416,7 @@ for _n, _card in enumerate(_resumo):
     c["acao"] = bool(c.get("acao"))
     # Destaque: auto (alerta nas portas, fechaduras..., ativo no resto), ativo, alerta ou nunca
     c["destaque"] = c.get("destaque") or "auto"
-    if c["destaque"] not in ("auto", "ativo", "alerta", "nunca"):
+    if c["destaque"] not in DESTAQUES:
         erro(f"card {_n + 1}: destaque {c['destaque']!r} (use auto, ativo, alerta ou nunca)")
     # Tocar abre os detalhes (quando a entidade tem página de detalhes no painel)
     c["detalhes"] = c.get("detalhes") is not False
@@ -491,7 +514,7 @@ PT_POSICOES = _pos + _pos[-2:0:-1]
 # Endereço do Home Assistant (vem do secrets.yaml do ESPHome, chave ha_url)
 HA_URL = "${ha_url}"
 # Versão do firmware (entidade "Version - Firmware" no HA)
-VERSAO = "2026.12.5"
+VERSAO = "2026.12.6"
 # Nomes das páginas na entidade "Current Page" do HA (dormindo, publica "screensaver", como no NSPanel)
 PAGINAS = {**{f"pagina_b{p + 1}": f"buttonpage{p + 1:02d}" for p in PAGS}, "pagina_info": "resumo",
            "pagina_detalhe": "luz", "pagina_media": "midia", "pagina_ar": "ar",
@@ -590,7 +613,7 @@ lv_arc_set_value(p_arc[idx], pct);
 if (!ligada) lv_label_set_text(p_val[idx], "Desligado");
 else if (p_tem_br[idx]) lv_label_set_text_fmt(p_val[idx], "Ligado %d%%", pct);
 else lv_label_set_text(p_val[idx], "Ligado");
-lv_obj_set_state(p_btn[idx], LV_STATE_CHECKED, ligada);
+""" + cpp_destaque([b["destaque"] for b in _luzes], "idx", "p_btn[idx]", "ligada", lig="ligada") + """
 if (id(luz_sel) == idx) id(sincronizar).execute(idx);"""
 
 ABRIR = TABELAS + """
@@ -830,7 +853,7 @@ if (pct < 0) pct = 0;
 if (pct > 100) pct = 100;
 lv_arc_set_value(p_darc[d], pct);
 lv_label_set_text(p_dval[d], txt);
-lv_obj_set_state(p_dbtn[d], LV_STATE_CHECKED, lig);
+""" + cpp_destaque([b["destaque"] for b in _dispositivos], "d", "p_dbtn[d]", "lig") + """
 if (id(disp_sel) == d) id(sinc_disp).execute(d);"""
 
 MODOS_TXT = carr(['"' + m[0] + '"' for m in AR_MODOS] or ['""'])
@@ -909,8 +932,8 @@ if (false) {
   static const bool p_vfan[][""" + str(max(1, len(AR_FANS))) + """] = """ + carr([carr([b(f[0] in a["fans"]) for f in AR_FANS] or ["false"]) for a in ARS]) + """;
   static const bool p_vsw[][""" + str(max(1, len(AR_SWING))) + """] = """ + carr([carr([b(w_[0] in a["swings"]) for w_ in AR_SWING] or ["false"]) for a in ARS]) + """;
   lv_obj_t *p_bmodo[] = """ + carr([f"id(ar_modo_{n})" for n in range(len(AR_MODOS))] or ["nullptr"]) + """;
-  lv_obj_t *p_bfan[] = """ + carr([f"id(ar_fan_{n})" for n in range(len(AR_FANS))] or ["nullptr"]) + """;
-  lv_obj_t *p_bswing[] = """ + carr([f"id(ar_swing_{n})" for n in range(len(AR_SWING))] or ["nullptr"]) + """;
+  static const char *const p_fnomes[] = """ + sarr([x[1] for x in AR_FANS] or [""]) + """;
+  static const char *const p_swnomes[] = """ + sarr([x[1] for x in AR_SWING] or [""]) + """;
   const std::string &e = p_clst[j]->state;
   bool lig = p_ligado(e);
   const char *nm = "Desligado";
@@ -932,19 +955,21 @@ if (false) {
   }
   lv_obj_set_state(id(ar_power), LV_STATE_CHECKED, lig);
   lv_label_set_text(id(ar_power_txt), lig ? "Desligar" : "Ligar");
+  // Ventilação e Oscilação: o card mostra o modo atual (tocar abre a lista); some se o ar não tiver
   bool tem_fan = false, tem_sw = false;
+  const char *fnm = "--", *swnm = "--";
   const std::string &f = p_clfan[j]->state;
   for (int n = 0; n < """ + str(len(AR_FANS)) + """; n++) {
     tem_fan |= p_vfan[j][n];
-    lv_obj_set_hidden(p_bfan[n], !p_vfan[j][n]);
-    lv_obj_set_state(p_bfan[n], LV_STATE_CHECKED, lig && f == p_fans[n]);
+    if (f == p_fans[n]) fnm = p_fnomes[n];
   }
   const std::string &sw = p_clsw[j]->state;
   for (int n = 0; n < """ + str(len(AR_SWING)) + """; n++) {
     tem_sw |= p_vsw[j][n];
-    lv_obj_set_hidden(p_bswing[n], !p_vsw[j][n]);
-    lv_obj_set_state(p_bswing[n], LV_STATE_CHECKED, lig && sw == p_swings[n]);
+    if (sw == p_swings[n]) swnm = p_swnomes[n];
   }
+  lv_label_set_text(id(ar_fan_txt), fnm);
+  lv_label_set_text(id(ar_swing_txt), swnm);
   lv_obj_set_hidden(id(ar_bloco_fan), !tem_fan);
   lv_obj_set_hidden(id(ar_bloco_swing), !tem_sw);
   float t = p_clt[j]->state;
@@ -1296,9 +1321,33 @@ _ef_todos = [e for l in LUZES for e in l[10]]
 _ef_ini = [sum(len(x[10]) for x in LUZES[:i]) for i in range(len(LUZES))]
 _vp_todos = [m for v in VES for m in v["presets"]]
 _vp_ini = [sum(len(x["presets"]) for x in VES[:i]) for i in range(len(VES))]
-LISTA_N = max([len(l[10]) for l in LUZES] + [len(v["presets"]) for v in VES] + [1])
+_af_todos = [x for a in ARS for x in a["fans"]]
+_af_ini = [sum(len(x["fans"]) for x in ARS[:i]) for i in range(len(ARS))]
+_as_todos = [x for a in ARS for x in a["swings"]]
+_as_ini = [sum(len(x["swings"]) for x in ARS[:i]) for i in range(len(ARS))]
+_FAN_NOME, _SW_NOME = dict(AR_FANS_CONHECIDOS), dict(AR_SWING_CONHECIDOS)
+LISTA_N = max([len(l[10]) for l in LUZES] + [len(v["presets"]) for v in VES] +
+              [len(a["fans"]) for a in ARS] + [len(a["swings"]) for a in ARS] + [1])
+_lista_ar = "".join(f"""
+}} else if (t == {t}) {{
+  static const char *const p_av[] = {sarr(todos or [""])};
+  static const char *const p_an[] = {sarr([nomes[x] for x in todos] or [""])};
+  static const int p_ini[] = {carr(ini)};
+  static const int p_qtd[] = {carr([len(a[campo]) for a in ARS])};
+  text_sensor::TextSensor *p_aat[] = {carr([f"id({sid}_{a['chave']})" for a in ARS])};
+  const int j = id(disp_sel) - {D_AR};
+  if (j < 0 || j >= {NA}) return;
+  for (int k = 0; k < p_qtd[j]; k++) {{
+    id(lista_itens).push_back(p_av[p_ini[j] + k]);
+    id(lista_rotulos).push_back(p_an[p_ini[j] + k]);
+  }}
+  atual = p_aat[j]->state;
+  lv_label_set_text(id(lista_titulo), "{titulo}");""" for t, todos, nomes, ini, campo, sid, titulo in
+    [(3, _af_todos, _FAN_NOME, _af_ini, "fans", "cl_fan", "Ventilação"),
+     (4, _as_todos, _SW_NOME, _as_ini, "swings", "cl_swing", "Oscilação")]) if ARS else ""
 ABRIR_LISTA = """id(lista_tipo) = t;
 id(lista_itens).clear();
+id(lista_rotulos).clear();
 std::string atual;
 if (t == 1) {
   static const char *const p_ef[] = """ + sarr(_ef_todos or [""]) + """;
@@ -1309,7 +1358,7 @@ if (t == 1) {
   if (i < 0 || i >= """ + str(N) + """) return;
   for (int k = 0; k < p_qtd[i]; k++) id(lista_itens).push_back(p_ef[p_ini[i] + k]);""" + ("""
   if (p_efs[i] != nullptr) atual = p_efs[i]->state;""" if TEM_EFEITOS else "") + """
-  lv_label_set_text(id(lista_titulo), "Efeito");
+  lv_label_set_text(id(lista_titulo), "Efeito");""" + _lista_ar + """
 } else {""" + ("""
   static const char *const p_vp[] = """ + sarr(_vp_todos or [""]) + """;
   static const int p_ini[] = """ + carr(_vp_ini) + """;
@@ -1324,11 +1373,18 @@ if (t == 1) {
 lv_obj_t *p_lb[] = """ + carr([f"id(lista_b_{n})" for n in range(LISTA_N)]) + """;
 lv_obj_t *p_lt[] = """ + carr([f"id(lista_t_{n})" for n in range(LISTA_N)]) + """;
 const int n = id(lista_itens).size();
+while ((int) id(lista_rotulos).size() < n) id(lista_rotulos).push_back(id(lista_itens)[id(lista_rotulos).size()]);
 for (int k = 0; k < """ + str(LISTA_N) + """; k++) {
   lv_obj_set_hidden(p_lb[k], k >= n);
-  if (k < n) lv_label_set_text(p_lt[k], id(lista_itens)[k].c_str());
+  if (k < n) lv_label_set_text(p_lt[k], id(lista_rotulos)[k].c_str());
   lv_obj_set_state(p_lb[k], LV_STATE_CHECKED, k < n && id(lista_itens)[k] == atual);
 }
+// A lista tem a altura dos itens (botões de 56 px, 8 px entre eles), até 368 px; acima disso, rola
+int alt = n * 64 - 8;
+if (alt < 56) alt = 56;
+if (alt > 368) alt = 368;
+lv_obj_set_height(id(lista_rolagem), alt);
+lv_obj_set_height(id(lista_painel), alt + 64);
 lv_obj_scroll_to_y(id(lista_rolagem), 0, LV_ANIM_OFF);"""
 
 TEMPO_VAL = carr([str(t) for t, _ in TEMPOS])
@@ -1448,9 +1504,9 @@ const std::string dc = p_sdc[s];
 const char *un = p_sun[s];
 const float num = NAN;
 """ + cpp_estado() + """
-(void) cond; (void) positivo;
+(void) cond;
 lv_label_set_text(p_sval[s], txt.c_str());
-lv_obj_set_state(p_sbtn[s], LV_STATE_CHECKED, lig);
+""" + cpp_destaque([b["destaque"] for b in SIMPLES], "s", "p_sbtn[s]", "lig || positivo", alerta="alerta") + """
 lv_obj_set_style_opa(p_sbtn[s], e == "unavailable" ? LV_OPA_50 : LV_OPA_COVER, 0);
 @@INT<
 if (id(simp_sel) == s) {
@@ -2073,7 +2129,9 @@ globals:
   - id: lista_tipo       # o que a lista de escolha mostra (1 = efeitos, 2 = modos do ventilador)
     type: int
     initial_value: "0"
-  - id: lista_itens
+  - id: lista_itens      # valores enviados ao HA
+    type: std::vector<std::string>
+  - id: lista_rotulos    # o que a lista mostra (vazio: os próprios valores)
     type: std::vector<std::string>
 @@LISTA>
 @@TEMPO<
@@ -2124,6 +2182,8 @@ for i, l in enumerate(LUZES):
     w(f"""  - platform: homeassistant
     entity_id: {l[1]}
     id: ha_{l[0]}
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
 {gatilho_card(i)}""")
 
@@ -2800,12 +2860,33 @@ w(f"""
                       data:
                         entity_id: {ent_lambda("id(luz_sel)")}
                         effect: !lambda return id(lista_itens)[n];
-                else:
+            - if:
+                condition:
+                  lambda: return id(lista_tipo) == 2;
+                then:
                   - homeassistant.action:
                       action: fan.set_preset_mode
                       data:
                         entity_id: {dent_lambda("id(disp_sel)")}
                         preset_mode: !lambda return id(lista_itens)[n];
+            - if:
+                condition:
+                  lambda: return id(lista_tipo) == 3;
+                then:
+                  - homeassistant.action:
+                      action: climate.set_fan_mode
+                      data:
+                        entity_id: {dent_lambda("id(disp_sel)")}
+                        fan_mode: !lambda return id(lista_itens)[n];
+            - if:
+                condition:
+                  lambda: return id(lista_tipo) == 4;
+                then:
+                  - homeassistant.action:
+                      action: climate.set_swing_mode
+                      data:
+                        entity_id: {dent_lambda("id(disp_sel)")}
+                        swing_mode: !lambda return id(lista_itens)[n];
 @@LISTA>
 @@INT<
   - id: abrir_simples
@@ -2904,6 +2985,8 @@ lvgl:
         bg_color: 0x24375C
 
   style_definitions:
+    # Card de 146 px: arco de 82 px no topo (as pontas descem até uns 77 px), o ícone no centro dele e o status
+    # logo abaixo das pontas, antes do nome (que começa por volta de 102 px)
     - id: card_icone
       text_font: mdi_30
       align: TOP_MID
@@ -2912,7 +2995,7 @@ lvgl:
       text_font: roboto_18
       text_color: 0xB8C4D8
       align: TOP_MID
-      y: 62
+      y: 80
     - id: card_nome
       text_font: roboto_m17
       text_color: 0xFFFFFF
@@ -2966,6 +3049,7 @@ lvgl:
             - lvgl.widget.hide: lista
           widgets:
             - obj:
+                id: lista_painel
                 styles: painel
                 align: CENTER
                 width: 420
@@ -3194,8 +3278,8 @@ def card(b):
             widgets:
 {extra}              - label: {{ styles: card_icone, text: "${{{ic}}}" }}
               - label: {{ id: {val}, styles: card_valor, text: "--" }}
-              - label: {{ styles: card_nome, text: "{nome}" }}
-              - label: {{ styles: card_amb, text: "{amb}" }}{click}"""
+              - label: {{ styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "{nome}" }}
+              - label: {{ styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "{amb}" }}{click}"""
 
 
 def swipe(destino, anim, pag=None):
@@ -3724,7 +3808,7 @@ ESCOLHIDO = """                  checked:
 ENT_DISP = dent_lambda("id(disp_sel)")
 modos = "\n".join(f"""              - button:
                   id: ar_modo_{n}
-                  height: 86
+                  height: 70
                   flex_grow: 1
                   radius: 16
 {ESCOLHIDO}
@@ -3737,61 +3821,34 @@ modos = "\n".join(f"""              - button:
                         data:
                           entity_id: {ENT_DISP}
                           hvac_mode: "{modo}\"""" for n, (modo, ic, nome) in enumerate(AR_MODOS))
-fans = "\n".join(f"""                    - button:
-                        id: ar_fan_{n}
-                        height: 46
-                        flex_grow: 1
-                        radius: 23
-{ind(ESCOLHIDO, 6)}
-                        widgets:
-                          - label: {{ align: CENTER, text_font: roboto_18, text: "{nome}" }}
-                        on_click:
-                          - homeassistant.action:
-                              action: climate.set_fan_mode
-                              data:
-                                entity_id: {ENT_DISP}
-                                fan_mode: "{modo}\"""" for n, (modo, nome) in enumerate(AR_FANS))
 
-swings = "\n".join(f"""              - button:
-                  id: ar_swing_{n}
-                  height: 50
+
+def ar_card(bid, nome, tid, t):
+    """Card de Ventilação ou Oscilação: o modo atual; tocar abre a lista com os modos do ar."""
+    return f"""              - button:
+                  id: {bid}
+                  height: 100%
                   flex_grow: 1
-                  radius: 25
-{ESCOLHIDO}
+                  radius: 16
                   widgets:
-                    - label: {{ align: CENTER, text_font: roboto_18, text: "{nome}" }}
+                    - label: {{ align: TOP_MID, y: 8, text_font: roboto_17, text_color: 0x8E9BB3, text: "{nome}" }}
+                    - label: {{ id: {tid}, align: BOTTOM_MID, y: -8, text_font: roboto_m20, text_color: 0xE6ECF5, text: "--" }}
                   on_click:
-                    - homeassistant.action:
-                        action: climate.set_swing_mode
-                        data:
-                          entity_id: {ENT_DISP}
-                          swing_mode: "{modo}\"""" for n, (modo, nome) in enumerate(AR_SWING))
+                    - {f"script.execute: {{ id: abrir_lista, t: {t} }}" if TEM_LISTA else "lambda: return;"}"""
+
+
 _ar_modos_painel = f"""        - obj:
             styles: painel
             x: 12
-            y: 198
+            y: 279
             width: 456
-            height: 100
+            height: 84
             pad_all: 6
             scrollable: false
 {LINHA}
             widgets:
 {modos}
 """ if AR_MODOS else ""
-_ar_fans_linha = f"""              - obj:
-                  x: 0
-                  y: 28
-                  width: 100%
-                  height: 50
-                  bg_opa: TRANSP
-                  border_width: 0
-                  radius: 0
-                  pad_all: 0
-                  scrollable: false
-{ind(LINHA, 6)}
-                  widgets:
-{fans}
-""" if AR_FANS else ""
 
 w("@@MEDIA>")
 w("@@AR<")
@@ -3805,9 +3862,9 @@ w(f"""    # ------------------------------------------------------------- ar-con
         - obj:
             styles: painel
             x: 12
-            y: 72
+            y: 84
             width: 456
-            height: 118
+            height: 180
             scrollable: false
             widgets:
               - button:
@@ -3837,29 +3894,22 @@ w(f"""    # ------------------------------------------------------------- ar-con
                   on_click:
                     - script.execute: {{ id: ajustar_ar, passo: 1 }}
 {_ar_modos_painel}        - obj:
-            id: ar_bloco_fan
-            styles: painel
             x: 12
-            y: 306
+            y: 375
             width: 456
-            height: 90
-            pad_all: 6
+            height: 84
+            bg_opa: TRANSP
+            border_width: 0
+            radius: 0
+            pad_all: 0
             scrollable: false
+            layout:
+              type: flex
+              flex_flow: ROW
+              pad_column: 12
             widgets:
-              - label: {{ x: 6, y: 0, text_font: roboto_18, text_color: 0x8E9BB3, text: "Ventilação" }}
-{_ar_fans_linha}        - obj:
-            id: ar_bloco_swing
-            styles: painel
-            x: 12
-            y: 404
-            width: 456
-            height: 68
-            pad_all: 6
-            scrollable: false
-{LINHA}
-            widgets:
-              - label: {{ text_font: roboto_18, text_color: 0x8E9BB3, text: "Oscilação", pad_right: 6 }}
-{swings}
+{ar_card("ar_bloco_fan", "Ventilação", "ar_fan_txt", 3)}
+{ar_card("ar_bloco_swing", "Oscilação", "ar_swing_txt", 4)}
 """)
 
 # ---- persiana

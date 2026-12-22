@@ -1,4 +1,4 @@
-# Guition Essential 2026.12.5: interface do painel "Suíte Principal"
+# Guition Essential 2026.12.6: interface do painel "Suíte Principal"
 # Páginas, sensores e scripts das entidades configuradas no blueprint (ou em config/*.json).
 # - Toque: conforme "Comportamento do toque" (abrir detalhes ou alternar); o toque duplo faz o oposto
 # - Botão com ação personalizada: o toque avisa o HA (evento esphome.guition_essential), que executa a ação
@@ -30,8 +30,8 @@ esphome:
     then:
       - lambda: |-
           // a interface e o pacote base (remoto) precisam ser da mesma versão
-          static_assert(std::string_view(ESPHOME_PROJECT_VERSION) == "2026.12.5",
-                        "Guition Essential: a interface foi gerada para a versao 2026.12.5, mas o pacote base e de outra "
+          static_assert(std::string_view(ESPHOME_PROJECT_VERSION) == "2026.12.6",
+                        "Guition Essential: a interface foi gerada para a versao 2026.12.6, mas o pacote base e de outra "
                         "versao. Use o gerar_painel.py da mesma versao do ref: do pacote remoto.");
           lv_obj_t *raiz = id(det_cor)->obj;
           lv_obj_set_style_bg_opa(raiz, LV_OPA_TRANSP, LV_PART_MAIN);
@@ -46,7 +46,7 @@ esphome:
           if (meio != nullptr) lv_obj_set_hidden(meio, true);
       - text_sensor.template.publish:
           id: versao_firmware
-          state: "2026.12.5"
+          state: "2026.12.6"
       - script.execute:
           id: ir_pagina
           nome: "buttonpage01"
@@ -193,6 +193,13 @@ globals:
   - id: simp_sel         # interruptor/botão aberto no card grande (-1 = nenhum)
     type: int
     initial_value: "-1"
+  - id: lista_tipo       # o que a lista de escolha mostra (1 = efeitos, 2 = modos do ventilador)
+    type: int
+    initial_value: "0"
+  - id: lista_itens      # valores enviados ao HA
+    type: std::vector<std::string>
+  - id: lista_rotulos    # o que a lista mostra (vazio: os próprios valores)
+    type: std::vector<std::string>
   # Previsão do tempo (até 5 dias), como o blueprint mandou
   - id: prev_datas
     type: std::vector<std::string>
@@ -224,56 +231,78 @@ binary_sensor:
   - platform: homeassistant
     entity_id: light.luz_principal_do_quarto_principal
     id: ha_principal
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 0 }
   - platform: homeassistant
     entity_id: light.luz_secundaria_do_quarto_principal
     id: ha_secundaria
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 1 }
   - platform: homeassistant
     entity_id: light.luz_acessoria_do_quarto_principal
     id: ha_acessoria
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 2 }
   - platform: homeassistant
     entity_id: light.arandela_do_quarto_principal
     id: ha_arandela
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 3 }
   - platform: homeassistant
     entity_id: light.luz_da_entrada_do_quarto_principal
     id: ha_entrada
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 4 }
   - platform: homeassistant
     entity_id: light.luz_da_penteadeira
     id: ha_penteadeira
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 5 }
   - platform: homeassistant
     entity_id: light.luz_principal_do_closet
     id: ha_closet
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 6 }
   - platform: homeassistant
     entity_id: light.luz_do_armario_do_closet
     id: ha_armario_closet
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 7 }
   - platform: homeassistant
     entity_id: light.luz_principal_do_banheiro_principal
     id: ha_banho_principal
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 8 }
   - platform: homeassistant
     entity_id: light.luz_acessoria_do_banheiro_principal
     id: ha_banho_acessoria
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 9 }
   - platform: homeassistant
     entity_id: light.luzes_da_pia_do_banheiro_principal
     id: ha_pia
+    # Sem isto, o primeiro estado (a luz já apagada ao ligar o painel) não atualiza o card, que fica em "–"
+    trigger_on_initial_state: true
     on_state:
       - script.execute: { id: atualizar_card, idx: 10 }
 
@@ -887,6 +916,7 @@ script:
     parameters:
       nome: string
     then:
+      - lvgl.widget.hide: lista
       - lambda: |-
           id(luz_sel) = -1;
           id(disp_sel) = -1;
@@ -1013,7 +1043,16 @@ script:
           if (!ligada) lv_label_set_text(p_val[idx], "Desligado");
           else if (p_tem_br[idx]) lv_label_set_text_fmt(p_val[idx], "Ligado %d%%", pct);
           else lv_label_set_text(p_val[idx], "Ligado");
-          lv_obj_set_state(p_btn[idx], LV_STATE_CHECKED, ligada);
+          static const uint8_t p_bdest[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+          {
+            const bool p_uso = ligada;
+            int p_est = false ? 2 : (ligada ? 1 : 0);
+            if (p_bdest[idx] == 1) p_est = p_uso ? 1 : 0;
+            else if (p_bdest[idx] == 2) p_est = p_uso ? 2 : 0;
+            else if (p_bdest[idx] == 3) p_est = 0;
+            lv_obj_set_state(p_btn[idx], LV_STATE_CHECKED, p_est > 0);
+            lv_obj_set_style_border_color(p_btn[idx], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+          }
           if (id(luz_sel) == idx) id(sincronizar).execute(idx);
 
   - id: sincronizar
@@ -1277,9 +1316,18 @@ script:
             lig = e == "on";
             txt = p_traduz(e);
           }
-          (void) cond; (void) positivo;
+          (void) cond;
           lv_label_set_text(p_sval[s], txt.c_str());
-          lv_obj_set_state(p_sbtn[s], LV_STATE_CHECKED, lig);
+          static const uint8_t p_bdest[] = {0};
+          {
+            const bool p_uso = lig || positivo;
+            int p_est = alerta ? 2 : (lig ? 1 : 0);
+            if (p_bdest[s] == 1) p_est = p_uso ? 1 : 0;
+            else if (p_bdest[s] == 2) p_est = p_uso ? 2 : 0;
+            else if (p_bdest[s] == 3) p_est = 0;
+            lv_obj_set_state(p_sbtn[s], LV_STATE_CHECKED, p_est > 0);
+            lv_obj_set_style_border_color(p_sbtn[s], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+          }
           lv_obj_set_style_opa(p_sbtn[s], e == "unavailable" ? LV_OPA_50 : LV_OPA_COVER, 0);
 
   # Ação personalizada: avisa o HA, e a automação do blueprint executa a ação configurada no botão
@@ -1410,7 +1458,16 @@ script:
           if (pct > 100) pct = 100;
           lv_arc_set_value(p_darc[d], pct);
           lv_label_set_text(p_dval[d], txt);
-          lv_obj_set_state(p_dbtn[d], LV_STATE_CHECKED, lig);
+          static const uint8_t p_bdest[] = {0, 0, 0, 0, 0, 0};
+          {
+            const bool p_uso = lig;
+            int p_est = false ? 2 : (lig ? 1 : 0);
+            if (p_bdest[d] == 1) p_est = p_uso ? 1 : 0;
+            else if (p_bdest[d] == 2) p_est = p_uso ? 2 : 0;
+            else if (p_bdest[d] == 3) p_est = 0;
+            lv_obj_set_state(p_dbtn[d], LV_STATE_CHECKED, p_est > 0);
+            lv_obj_set_style_border_color(p_dbtn[d], lv_color_hex(p_est == 2 ? 0xFFB020 : 0x3BC9F5), LV_PART_MAIN | LV_STATE_CHECKED);
+          }
           if (id(disp_sel) == d) id(sinc_disp).execute(d);
 
   - id: sinc_disp
@@ -1508,8 +1565,8 @@ script:
             static const bool p_vfan[][5] = {{true, true, true, true, true}};
             static const bool p_vsw[][2] = {{true, true}};
             lv_obj_t *p_bmodo[] = {id(ar_modo_0), id(ar_modo_1), id(ar_modo_2), id(ar_modo_3), id(ar_modo_4)};
-            lv_obj_t *p_bfan[] = {id(ar_fan_0), id(ar_fan_1), id(ar_fan_2), id(ar_fan_3), id(ar_fan_4)};
-            lv_obj_t *p_bswing[] = {id(ar_swing_0), id(ar_swing_1)};
+            static const char *const p_fnomes[] = {"Auto", "Mín", "Baixo", "Médio", "Máx"};
+            static const char *const p_swnomes[] = {"Parado", "Vertical"};
             const std::string &e = p_clst[j]->state;
             bool lig = p_ligado(e);
             const char *nm = "Desligado";
@@ -1531,19 +1588,21 @@ script:
             }
             lv_obj_set_state(id(ar_power), LV_STATE_CHECKED, lig);
             lv_label_set_text(id(ar_power_txt), lig ? "Desligar" : "Ligar");
+            // Ventilação e Oscilação: o card mostra o modo atual (tocar abre a lista); some se o ar não tiver
             bool tem_fan = false, tem_sw = false;
+            const char *fnm = "--", *swnm = "--";
             const std::string &f = p_clfan[j]->state;
             for (int n = 0; n < 5; n++) {
               tem_fan |= p_vfan[j][n];
-              lv_obj_set_hidden(p_bfan[n], !p_vfan[j][n]);
-              lv_obj_set_state(p_bfan[n], LV_STATE_CHECKED, lig && f == p_fans[n]);
+              if (f == p_fans[n]) fnm = p_fnomes[n];
             }
             const std::string &sw = p_clsw[j]->state;
             for (int n = 0; n < 2; n++) {
               tem_sw |= p_vsw[j][n];
-              lv_obj_set_hidden(p_bswing[n], !p_vsw[j][n]);
-              lv_obj_set_state(p_bswing[n], LV_STATE_CHECKED, lig && sw == p_swings[n]);
+              if (sw == p_swings[n]) swnm = p_swnomes[n];
             }
+            lv_label_set_text(id(ar_fan_txt), fnm);
+            lv_label_set_text(id(ar_swing_txt), swnm);
             lv_obj_set_hidden(id(ar_bloco_fan), !tem_fan);
             lv_obj_set_hidden(id(ar_bloco_swing), !tem_sw);
             float t = p_clt[j]->state;
@@ -1999,6 +2058,117 @@ script:
           id(ar_ms) = millis();
           lv_label_set_text_fmt(id(ar_temp_txt), "%d°", (int) lroundf(t));
       - script.execute: enviar_ar_temp
+  # Lista de escolha (efeitos da luz, modos do ventilador): t = 1 efeitos da luz aberta, 2 modos do ventilador aberto
+  - id: abrir_lista
+    parameters:
+      t: int
+    then:
+      - lambda: |-
+          id(lista_tipo) = t;
+          id(lista_itens).clear();
+          id(lista_rotulos).clear();
+          std::string atual;
+          if (t == 1) {
+            static const char *const p_ef[] = {""};
+            static const int p_ini[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+            static const int p_qtd[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+            const int i = id(luz_sel);
+            if (i < 0 || i >= 11) return;
+            for (int k = 0; k < p_qtd[i]; k++) id(lista_itens).push_back(p_ef[p_ini[i] + k]);
+            lv_label_set_text(id(lista_titulo), "Efeito");
+          } else if (t == 3) {
+            static const char *const p_av[] = {"auto", "min", "low", "medium", "max"};
+            static const char *const p_an[] = {"Auto", "Mín", "Baixo", "Médio", "Máx"};
+            static const int p_ini[] = {0};
+            static const int p_qtd[] = {5};
+            text_sensor::TextSensor *p_aat[] = {id(cl_fan_ar)};
+            const int j = id(disp_sel) - 4;
+            if (j < 0 || j >= 1) return;
+            for (int k = 0; k < p_qtd[j]; k++) {
+              id(lista_itens).push_back(p_av[p_ini[j] + k]);
+              id(lista_rotulos).push_back(p_an[p_ini[j] + k]);
+            }
+            atual = p_aat[j]->state;
+            lv_label_set_text(id(lista_titulo), "Ventilação");
+          } else if (t == 4) {
+            static const char *const p_av[] = {"off", "vertical"};
+            static const char *const p_an[] = {"Parado", "Vertical"};
+            static const int p_ini[] = {0};
+            static const int p_qtd[] = {2};
+            text_sensor::TextSensor *p_aat[] = {id(cl_swing_ar)};
+            const int j = id(disp_sel) - 4;
+            if (j < 0 || j >= 1) return;
+            for (int k = 0; k < p_qtd[j]; k++) {
+              id(lista_itens).push_back(p_av[p_ini[j] + k]);
+              id(lista_rotulos).push_back(p_an[p_ini[j] + k]);
+            }
+            atual = p_aat[j]->state;
+            lv_label_set_text(id(lista_titulo), "Oscilação");
+          } else {
+            lv_label_set_text(id(lista_titulo), "Modo");
+          }
+          lv_obj_t *p_lb[] = {id(lista_b_0), id(lista_b_1), id(lista_b_2), id(lista_b_3), id(lista_b_4)};
+          lv_obj_t *p_lt[] = {id(lista_t_0), id(lista_t_1), id(lista_t_2), id(lista_t_3), id(lista_t_4)};
+          const int n = id(lista_itens).size();
+          while ((int) id(lista_rotulos).size() < n) id(lista_rotulos).push_back(id(lista_itens)[id(lista_rotulos).size()]);
+          for (int k = 0; k < 5; k++) {
+            lv_obj_set_hidden(p_lb[k], k >= n);
+            if (k < n) lv_label_set_text(p_lt[k], id(lista_rotulos)[k].c_str());
+            lv_obj_set_state(p_lb[k], LV_STATE_CHECKED, k < n && id(lista_itens)[k] == atual);
+          }
+          // A lista tem a altura dos itens (botões de 56 px, 8 px entre eles), até 368 px; acima disso, rola
+          int alt = n * 64 - 8;
+          if (alt < 56) alt = 56;
+          if (alt > 368) alt = 368;
+          lv_obj_set_height(id(lista_rolagem), alt);
+          lv_obj_set_height(id(lista_painel), alt + 64);
+          lv_obj_scroll_to_y(id(lista_rolagem), 0, LV_ANIM_OFF);
+      - lvgl.widget.show: lista
+  - id: escolher_lista
+    parameters:
+      n: int
+    then:
+      - lvgl.widget.hide: lista
+      - if:
+          condition:
+            lambda: return n >= 0 && n < (int) id(lista_itens).size();
+          then:
+            - if:
+                condition:
+                  lambda: return id(lista_tipo) == 1;
+                then:
+                  - homeassistant.action:
+                      action: light.turn_on
+                      data:
+                        entity_id: !lambda 'static const char *const p_ent[] = {"light.luz_principal_do_quarto_principal", "light.luz_secundaria_do_quarto_principal", "light.luz_acessoria_do_quarto_principal", "light.arandela_do_quarto_principal", "light.luz_da_entrada_do_quarto_principal", "light.luz_da_penteadeira", "light.luz_principal_do_closet", "light.luz_do_armario_do_closet", "light.luz_principal_do_banheiro_principal", "light.luz_acessoria_do_banheiro_principal", "light.luzes_da_pia_do_banheiro_principal"}; return std::string(p_ent[id(luz_sel)]);'
+                        effect: !lambda return id(lista_itens)[n];
+            - if:
+                condition:
+                  lambda: return id(lista_tipo) == 2;
+                then:
+                  - homeassistant.action:
+                      action: fan.set_preset_mode
+                      data:
+                        entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
+                        preset_mode: !lambda return id(lista_itens)[n];
+            - if:
+                condition:
+                  lambda: return id(lista_tipo) == 3;
+                then:
+                  - homeassistant.action:
+                      action: climate.set_fan_mode
+                      data:
+                        entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
+                        fan_mode: !lambda return id(lista_itens)[n];
+            - if:
+                condition:
+                  lambda: return id(lista_tipo) == 4;
+                then:
+                  - homeassistant.action:
+                      action: climate.set_swing_mode
+                      data:
+                        entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
+                        swing_mode: !lambda return id(lista_itens)[n];
 
 interval:
   - interval: 30min
@@ -2074,6 +2244,8 @@ lvgl:
         bg_color: 0x24375C
 
   style_definitions:
+    # Card de 146 px: arco de 82 px no topo (as pontas descem até uns 77 px), o ícone no centro dele e o status
+    # logo abaixo das pontas, antes do nome (que começa por volta de 102 px)
     - id: card_icone
       text_font: mdi_30
       align: TOP_MID
@@ -2082,7 +2254,7 @@ lvgl:
       text_font: roboto_18
       text_color: 0xB8C4D8
       align: TOP_MID
-      y: 62
+      y: 80
     - id: card_nome
       text_font: roboto_m17
       text_color: 0xFFFFFF
@@ -2115,6 +2287,94 @@ lvgl:
       border_color: 0x2A3A5C
       bg_opa: COVER
 
+  # Lista de escolha (efeitos da luz, modos do ventilador), por cima de qualquer página
+  top_layer:
+    widgets:
+      - obj:
+          id: lista
+          hidden: true
+          x: 0
+          y: 0
+          width: 480
+          height: 480
+          radius: 0
+          border_width: 0
+          pad_all: 0
+          bg_color: 0x000000
+          bg_opa: 70%
+          scrollable: false
+          on_click:
+            - lvgl.widget.hide: lista
+          widgets:
+            - obj:
+                id: lista_painel
+                styles: painel
+                align: CENTER
+                width: 420
+                height: 440
+                scrollable: false
+                widgets:
+                  - label: { id: lista_titulo, x: 8, y: 4, text_font: roboto_m28, styles: texto_claro, text: "" }
+                  - obj:
+                      id: lista_rolagem
+                      x: 0
+                      y: 48
+                      width: 100%
+                      height: 368
+                      bg_opa: TRANSP
+                      border_width: 0
+                      radius: 0
+                      pad_all: 0
+                      layout:
+                        type: flex
+                        flex_flow: COLUMN
+                        pad_row: 8
+                      widgets:
+                        - button:
+                            id: lista_b_0
+                            width: 100%
+                            height: 56
+                            radius: 14
+                            widgets:
+                              - label: { id: lista_t_0, align: LEFT_MID, x: 8, width: 360, long_mode: DOT, text_font: roboto_24, text_color: 0xE6ECF5, text: "" }
+                            on_click:
+                              - script.execute: { id: escolher_lista, n: 0 }
+                        - button:
+                            id: lista_b_1
+                            width: 100%
+                            height: 56
+                            radius: 14
+                            widgets:
+                              - label: { id: lista_t_1, align: LEFT_MID, x: 8, width: 360, long_mode: DOT, text_font: roboto_24, text_color: 0xE6ECF5, text: "" }
+                            on_click:
+                              - script.execute: { id: escolher_lista, n: 1 }
+                        - button:
+                            id: lista_b_2
+                            width: 100%
+                            height: 56
+                            radius: 14
+                            widgets:
+                              - label: { id: lista_t_2, align: LEFT_MID, x: 8, width: 360, long_mode: DOT, text_font: roboto_24, text_color: 0xE6ECF5, text: "" }
+                            on_click:
+                              - script.execute: { id: escolher_lista, n: 2 }
+                        - button:
+                            id: lista_b_3
+                            width: 100%
+                            height: 56
+                            radius: 14
+                            widgets:
+                              - label: { id: lista_t_3, align: LEFT_MID, x: 8, width: 360, long_mode: DOT, text_font: roboto_24, text_color: 0xE6ECF5, text: "" }
+                            on_click:
+                              - script.execute: { id: escolher_lista, n: 3 }
+                        - button:
+                            id: lista_b_4
+                            width: 100%
+                            height: 56
+                            radius: 14
+                            widgets:
+                              - label: { id: lista_t_4, align: LEFT_MID, x: 8, width: 360, long_mode: DOT, text_font: roboto_24, text_color: 0xE6ECF5, text: "" }
+                            on_click:
+                              - script.execute: { id: escolher_lista, n: 4 }
   pages:
     # ---------------------------------------------------------------- grade
 
@@ -2192,8 +2452,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_teto}" }
                   - label: { id: val_principal, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Principal" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Principal" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2235,8 +2495,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_teto}" }
                   - label: { id: val_secundaria, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Secundária" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Secundária" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2278,8 +2538,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_lampada}" }
                   - label: { id: val_acessoria, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Acessória" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Acessória" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2321,8 +2581,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_abajur}" }
                   - label: { id: val_arandela, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Arandela" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Arandela" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - script.execute: { id: toque_executar, b: 3, duplo: false }
             - button:
@@ -2354,8 +2614,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_lampada}" }
                   - label: { id: val_entrada, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Entrada" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Entrada" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2397,8 +2657,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_fita}" }
                   - label: { id: val_penteadeira, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Penteadeira" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Penteadeira" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2440,8 +2700,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_teto}" }
                   - label: { id: val_closet, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Principal" }
-                  - label: { styles: card_amb, text: "Closet" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Principal" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Closet" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2483,8 +2743,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_lampada}" }
                   - label: { id: val_armario_closet, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Armário" }
-                  - label: { styles: card_amb, text: "Closet" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Armário" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Closet" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2526,8 +2786,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_teto}" }
                   - label: { id: val_banho_principal, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Principal" }
-                  - label: { styles: card_amb, text: "Banheiro" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Principal" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Banheiro" }
                 on_click:
                   - script.execute: { id: toque_executar, b: 8, duplo: false }
             - button:
@@ -2559,8 +2819,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_lampada}" }
                   - label: { id: val_banho_acessoria, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Acessória" }
-                  - label: { styles: card_amb, text: "Banheiro" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Acessória" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Banheiro" }
                 on_click:
                   - script.execute: { id: toque_executar, b: 9, duplo: false }
             - button:
@@ -2592,8 +2852,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_fita}" }
                   - label: { id: val_pia, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Pia" }
-                  - label: { styles: card_amb, text: "Banheiro" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Pia" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Banheiro" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2617,8 +2877,8 @@ lvgl:
                 widgets:
                   - label: { styles: card_icone, text: "${ic_desligar}" }
                   - label: { id: val_s_p1_12, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Apagar" }
-                  - label: { styles: card_amb, text: "todas" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Apagar" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "todas" }
                 on_click:
                   - script.execute: { id: toque_executar, b: 11, duplo: false }
         - obj:
@@ -2728,8 +2988,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_tv}" }
                   - label: { id: val_d_tv, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "TV" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "TV" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2771,8 +3031,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_caixa}" }
                   - label: { id: val_d_cx_quarto, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Caixa" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Caixa" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2814,8 +3074,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_caixa}" }
                   - label: { id: val_d_cx_banho, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Caixa" }
-                  - label: { styles: card_amb, text: "Banheiro" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Caixa" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Banheiro" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2857,8 +3117,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_grupo}" }
                   - label: { id: val_d_cx_suite, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Suíte" }
-                  - label: { styles: card_amb, text: "Grupo" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Suíte" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Grupo" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2900,8 +3160,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_ar}" }
                   - label: { id: val_d_ar, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Ar" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Ar" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -2943,8 +3203,8 @@ lvgl:
                         pad_all: 0
                   - label: { styles: card_icone, text: "${ic_persiana}" }
                   - label: { id: val_d_persiana, styles: card_valor, text: "--" }
-                  - label: { styles: card_nome, text: "Persiana" }
-                  - label: { styles: card_amb, text: "Quarto" }
+                  - label: { styles: card_nome, width: 94%, long_mode: DOT, text_align: CENTER, text: "Persiana" }
+                  - label: { styles: card_amb, width: 94%, long_mode: DOT, text_align: CENTER, text: "Quarto" }
                 on_click:
                   - lambda: |-
                       uint32_t agora = millis();
@@ -3299,7 +3559,7 @@ lvgl:
             widgets:
               - label: { text_font: mdi_30, align: CENTER, text_color: 0xE6ECF5, text: "${ic_config}" }
             on_click:
-              - lambda: return;
+              - script.execute: { id: abrir_lista, t: 1 }
         - button:
             id: det_power
             styles: pilula
@@ -3790,9 +4050,9 @@ lvgl:
         - obj:
             styles: painel
             x: 12
-            y: 72
+            y: 84
             width: 456
-            height: 118
+            height: 180
             scrollable: false
             widgets:
               - button:
@@ -3824,9 +4084,9 @@ lvgl:
         - obj:
             styles: painel
             x: 12
-            y: 198
+            y: 279
             width: 456
-            height: 100
+            height: 84
             pad_all: 6
             scrollable: false
             layout:
@@ -3837,7 +4097,7 @@ lvgl:
             widgets:
               - button:
                   id: ar_modo_0
-                  height: 86
+                  height: 70
                   flex_grow: 1
                   radius: 16
                   checked:
@@ -3856,7 +4116,7 @@ lvgl:
                           hvac_mode: "auto"
               - button:
                   id: ar_modo_1
-                  height: 86
+                  height: 70
                   flex_grow: 1
                   radius: 16
                   checked:
@@ -3875,7 +4135,7 @@ lvgl:
                           hvac_mode: "cool"
               - button:
                   id: ar_modo_2
-                  height: 86
+                  height: 70
                   flex_grow: 1
                   radius: 16
                   checked:
@@ -3894,7 +4154,7 @@ lvgl:
                           hvac_mode: "dry"
               - button:
                   id: ar_modo_3
-                  height: 86
+                  height: 70
                   flex_grow: 1
                   radius: 16
                   checked:
@@ -3913,7 +4173,7 @@ lvgl:
                           hvac_mode: "fan_only"
               - button:
                   id: ar_modo_4
-                  height: 86
+                  height: 70
                   flex_grow: 1
                   radius: 16
                   checked:
@@ -3931,174 +4191,40 @@ lvgl:
                           entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
                           hvac_mode: "heat"
         - obj:
-            id: ar_bloco_fan
-            styles: painel
             x: 12
-            y: 306
+            y: 375
             width: 456
-            height: 90
-            pad_all: 6
-            scrollable: false
-            widgets:
-              - label: { x: 6, y: 0, text_font: roboto_18, text_color: 0x8E9BB3, text: "Ventilação" }
-              - obj:
-                  x: 0
-                  y: 28
-                  width: 100%
-                  height: 50
-                  bg_opa: TRANSP
-                  border_width: 0
-                  radius: 0
-                  pad_all: 0
-                  scrollable: false
-                  layout:
-                    type: flex
-                    flex_flow: ROW
-                    flex_align_cross: CENTER
-                    pad_column: 6
-                  widgets:
-                    - button:
-                        id: ar_fan_0
-                        height: 46
-                        flex_grow: 1
-                        radius: 23
-                        checked:
-                          bg_color: 0x1B2D4D
-                          border_width: 2
-                          border_color: 0x3BC9F5
-                          text_color: 0x3BC9F5
-                        widgets:
-                          - label: { align: CENTER, text_font: roboto_18, text: "Auto" }
-                        on_click:
-                          - homeassistant.action:
-                              action: climate.set_fan_mode
-                              data:
-                                entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
-                                fan_mode: "auto"
-                    - button:
-                        id: ar_fan_1
-                        height: 46
-                        flex_grow: 1
-                        radius: 23
-                        checked:
-                          bg_color: 0x1B2D4D
-                          border_width: 2
-                          border_color: 0x3BC9F5
-                          text_color: 0x3BC9F5
-                        widgets:
-                          - label: { align: CENTER, text_font: roboto_18, text: "Mín" }
-                        on_click:
-                          - homeassistant.action:
-                              action: climate.set_fan_mode
-                              data:
-                                entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
-                                fan_mode: "min"
-                    - button:
-                        id: ar_fan_2
-                        height: 46
-                        flex_grow: 1
-                        radius: 23
-                        checked:
-                          bg_color: 0x1B2D4D
-                          border_width: 2
-                          border_color: 0x3BC9F5
-                          text_color: 0x3BC9F5
-                        widgets:
-                          - label: { align: CENTER, text_font: roboto_18, text: "Baixo" }
-                        on_click:
-                          - homeassistant.action:
-                              action: climate.set_fan_mode
-                              data:
-                                entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
-                                fan_mode: "low"
-                    - button:
-                        id: ar_fan_3
-                        height: 46
-                        flex_grow: 1
-                        radius: 23
-                        checked:
-                          bg_color: 0x1B2D4D
-                          border_width: 2
-                          border_color: 0x3BC9F5
-                          text_color: 0x3BC9F5
-                        widgets:
-                          - label: { align: CENTER, text_font: roboto_18, text: "Médio" }
-                        on_click:
-                          - homeassistant.action:
-                              action: climate.set_fan_mode
-                              data:
-                                entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
-                                fan_mode: "medium"
-                    - button:
-                        id: ar_fan_4
-                        height: 46
-                        flex_grow: 1
-                        radius: 23
-                        checked:
-                          bg_color: 0x1B2D4D
-                          border_width: 2
-                          border_color: 0x3BC9F5
-                          text_color: 0x3BC9F5
-                        widgets:
-                          - label: { align: CENTER, text_font: roboto_18, text: "Máx" }
-                        on_click:
-                          - homeassistant.action:
-                              action: climate.set_fan_mode
-                              data:
-                                entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
-                                fan_mode: "max"
-        - obj:
-            id: ar_bloco_swing
-            styles: painel
-            x: 12
-            y: 404
-            width: 456
-            height: 68
-            pad_all: 6
+            height: 84
+            bg_opa: TRANSP
+            border_width: 0
+            radius: 0
+            pad_all: 0
             scrollable: false
             layout:
               type: flex
               flex_flow: ROW
-              flex_align_cross: CENTER
-              pad_column: 6
+              pad_column: 12
             widgets:
-              - label: { text_font: roboto_18, text_color: 0x8E9BB3, text: "Oscilação", pad_right: 6 }
               - button:
-                  id: ar_swing_0
-                  height: 50
+                  id: ar_bloco_fan
+                  height: 100%
                   flex_grow: 1
-                  radius: 25
-                  checked:
-                    bg_color: 0x1B2D4D
-                    border_width: 2
-                    border_color: 0x3BC9F5
-                    text_color: 0x3BC9F5
+                  radius: 16
                   widgets:
-                    - label: { align: CENTER, text_font: roboto_18, text: "Parado" }
+                    - label: { align: TOP_MID, y: 8, text_font: roboto_17, text_color: 0x8E9BB3, text: "Ventilação" }
+                    - label: { id: ar_fan_txt, align: BOTTOM_MID, y: -8, text_font: roboto_m20, text_color: 0xE6ECF5, text: "--" }
                   on_click:
-                    - homeassistant.action:
-                        action: climate.set_swing_mode
-                        data:
-                          entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
-                          swing_mode: "off"
+                    - script.execute: { id: abrir_lista, t: 3 }
               - button:
-                  id: ar_swing_1
-                  height: 50
+                  id: ar_bloco_swing
+                  height: 100%
                   flex_grow: 1
-                  radius: 25
-                  checked:
-                    bg_color: 0x1B2D4D
-                    border_width: 2
-                    border_color: 0x3BC9F5
-                    text_color: 0x3BC9F5
+                  radius: 16
                   widgets:
-                    - label: { align: CENTER, text_font: roboto_18, text: "Vertical" }
+                    - label: { align: TOP_MID, y: 8, text_font: roboto_17, text_color: 0x8E9BB3, text: "Oscilação" }
+                    - label: { id: ar_swing_txt, align: BOTTOM_MID, y: -8, text_font: roboto_m20, text_color: 0xE6ECF5, text: "--" }
                   on_click:
-                    - homeassistant.action:
-                        action: climate.set_swing_mode
-                        data:
-                          entity_id: !lambda 'static const char *const p_dent[] = {"media_player.tv_do_quarto_principal", "media_player.quarto_principal", "media_player.banheiro_principal", "media_player.suite_principal", "climate.ar_condicionado_do_quarto_principal", "cover.persiana_do_quarto_principal"}; return std::string(p_dent[id(disp_sel)]);'
-                          swing_mode: "vertical"
+                    - script.execute: { id: abrir_lista, t: 4 }
 
     # ------------------------------------------------------------- persiana
     - id: pagina_persiana

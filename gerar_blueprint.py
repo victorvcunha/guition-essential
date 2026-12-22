@@ -116,6 +116,21 @@ for p in range(1, PAGINAS + 1):
           default: ""
           selector:
             icon:
+        {pre}_destaque:
+          name: "Botão {b}: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         {pre}_acao:
           name: "Botão {b}: ação personalizada"
           default: []
@@ -315,6 +330,7 @@ for p in range(1, PAGINAS + 1):
       nome: !input {pre}_nome
       area: !input {pre}_area
       icone: !input {pre}_icone
+      destaque: !input {pre}_destaque
       acao: !input {pre}_acao""")
 w("  cards:")
 for c in range(1, CARDS + 1):
@@ -340,6 +356,7 @@ w("""  configuracao: >-
                 area=b.area or area_name(b.entidade) or '',
                 area_ha=area_name(b.entidade) or '',
                 icone=b.icone or '',
+                destaque=b.destaque or 'auto',
                 acao=(b.acao | count > 0) if b.acao else false,
                 atributos=dict(""" + attrs + """))] -%}
         {%- else -%}

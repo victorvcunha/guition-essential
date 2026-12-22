@@ -80,6 +80,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b1_destaque:
+          name: "Botão 1: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b1_acao:
           name: "Botão 1: ação personalizada"
           default: []
@@ -105,6 +120,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b2_destaque:
+          name: "Botão 2: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b2_acao:
           name: "Botão 2: ação personalizada"
           default: []
@@ -130,6 +160,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b3_destaque:
+          name: "Botão 3: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b3_acao:
           name: "Botão 3: ação personalizada"
           default: []
@@ -155,6 +200,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b4_destaque:
+          name: "Botão 4: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b4_acao:
           name: "Botão 4: ação personalizada"
           default: []
@@ -180,6 +240,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b5_destaque:
+          name: "Botão 5: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b5_acao:
           name: "Botão 5: ação personalizada"
           default: []
@@ -205,6 +280,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b6_destaque:
+          name: "Botão 6: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b6_acao:
           name: "Botão 6: ação personalizada"
           default: []
@@ -230,6 +320,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b7_destaque:
+          name: "Botão 7: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b7_acao:
           name: "Botão 7: ação personalizada"
           default: []
@@ -255,6 +360,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b8_destaque:
+          name: "Botão 8: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b8_acao:
           name: "Botão 8: ação personalizada"
           default: []
@@ -280,6 +400,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b9_destaque:
+          name: "Botão 9: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b9_acao:
           name: "Botão 9: ação personalizada"
           default: []
@@ -305,6 +440,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b10_destaque:
+          name: "Botão 10: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b10_acao:
           name: "Botão 10: ação personalizada"
           default: []
@@ -330,6 +480,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b11_destaque:
+          name: "Botão 11: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b11_acao:
           name: "Botão 11: ação personalizada"
           default: []
@@ -355,6 +520,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p1_b12_destaque:
+          name: "Botão 12: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p1_b12_acao:
           name: "Botão 12: ação personalizada"
           default: []
@@ -386,6 +566,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b1_destaque:
+          name: "Botão 1: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b1_acao:
           name: "Botão 1: ação personalizada"
           default: []
@@ -411,6 +606,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b2_destaque:
+          name: "Botão 2: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b2_acao:
           name: "Botão 2: ação personalizada"
           default: []
@@ -436,6 +646,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b3_destaque:
+          name: "Botão 3: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b3_acao:
           name: "Botão 3: ação personalizada"
           default: []
@@ -461,6 +686,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b4_destaque:
+          name: "Botão 4: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b4_acao:
           name: "Botão 4: ação personalizada"
           default: []
@@ -486,6 +726,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b5_destaque:
+          name: "Botão 5: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b5_acao:
           name: "Botão 5: ação personalizada"
           default: []
@@ -511,6 +766,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b6_destaque:
+          name: "Botão 6: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b6_acao:
           name: "Botão 6: ação personalizada"
           default: []
@@ -536,6 +806,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b7_destaque:
+          name: "Botão 7: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b7_acao:
           name: "Botão 7: ação personalizada"
           default: []
@@ -561,6 +846,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b8_destaque:
+          name: "Botão 8: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b8_acao:
           name: "Botão 8: ação personalizada"
           default: []
@@ -586,6 +886,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b9_destaque:
+          name: "Botão 9: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b9_acao:
           name: "Botão 9: ação personalizada"
           default: []
@@ -611,6 +926,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b10_destaque:
+          name: "Botão 10: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b10_acao:
           name: "Botão 10: ação personalizada"
           default: []
@@ -636,6 +966,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b11_destaque:
+          name: "Botão 11: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b11_acao:
           name: "Botão 11: ação personalizada"
           default: []
@@ -661,6 +1006,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p2_b12_destaque:
+          name: "Botão 12: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p2_b12_acao:
           name: "Botão 12: ação personalizada"
           default: []
@@ -692,6 +1052,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b1_destaque:
+          name: "Botão 1: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b1_acao:
           name: "Botão 1: ação personalizada"
           default: []
@@ -717,6 +1092,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b2_destaque:
+          name: "Botão 2: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b2_acao:
           name: "Botão 2: ação personalizada"
           default: []
@@ -742,6 +1132,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b3_destaque:
+          name: "Botão 3: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b3_acao:
           name: "Botão 3: ação personalizada"
           default: []
@@ -767,6 +1172,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b4_destaque:
+          name: "Botão 4: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b4_acao:
           name: "Botão 4: ação personalizada"
           default: []
@@ -792,6 +1212,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b5_destaque:
+          name: "Botão 5: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b5_acao:
           name: "Botão 5: ação personalizada"
           default: []
@@ -817,6 +1252,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b6_destaque:
+          name: "Botão 6: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b6_acao:
           name: "Botão 6: ação personalizada"
           default: []
@@ -842,6 +1292,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b7_destaque:
+          name: "Botão 7: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b7_acao:
           name: "Botão 7: ação personalizada"
           default: []
@@ -867,6 +1332,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b8_destaque:
+          name: "Botão 8: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b8_acao:
           name: "Botão 8: ação personalizada"
           default: []
@@ -892,6 +1372,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b9_destaque:
+          name: "Botão 9: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b9_acao:
           name: "Botão 9: ação personalizada"
           default: []
@@ -917,6 +1412,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b10_destaque:
+          name: "Botão 10: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b10_acao:
           name: "Botão 10: ação personalizada"
           default: []
@@ -942,6 +1452,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b11_destaque:
+          name: "Botão 11: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b11_acao:
           name: "Botão 11: ação personalizada"
           default: []
@@ -967,6 +1492,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p3_b12_destaque:
+          name: "Botão 12: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p3_b12_acao:
           name: "Botão 12: ação personalizada"
           default: []
@@ -998,6 +1538,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b1_destaque:
+          name: "Botão 1: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b1_acao:
           name: "Botão 1: ação personalizada"
           default: []
@@ -1023,6 +1578,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b2_destaque:
+          name: "Botão 2: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b2_acao:
           name: "Botão 2: ação personalizada"
           default: []
@@ -1048,6 +1618,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b3_destaque:
+          name: "Botão 3: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b3_acao:
           name: "Botão 3: ação personalizada"
           default: []
@@ -1073,6 +1658,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b4_destaque:
+          name: "Botão 4: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b4_acao:
           name: "Botão 4: ação personalizada"
           default: []
@@ -1098,6 +1698,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b5_destaque:
+          name: "Botão 5: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b5_acao:
           name: "Botão 5: ação personalizada"
           default: []
@@ -1123,6 +1738,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b6_destaque:
+          name: "Botão 6: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b6_acao:
           name: "Botão 6: ação personalizada"
           default: []
@@ -1148,6 +1778,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b7_destaque:
+          name: "Botão 7: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b7_acao:
           name: "Botão 7: ação personalizada"
           default: []
@@ -1173,6 +1818,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b8_destaque:
+          name: "Botão 8: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b8_acao:
           name: "Botão 8: ação personalizada"
           default: []
@@ -1198,6 +1858,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b9_destaque:
+          name: "Botão 9: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b9_acao:
           name: "Botão 9: ação personalizada"
           default: []
@@ -1223,6 +1898,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b10_destaque:
+          name: "Botão 10: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b10_acao:
           name: "Botão 10: ação personalizada"
           default: []
@@ -1248,6 +1938,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b11_destaque:
+          name: "Botão 11: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b11_acao:
           name: "Botão 11: ação personalizada"
           default: []
@@ -1273,6 +1978,21 @@ blueprint:
           default: ""
           selector:
             icon:
+        p4_b12_destaque:
+          name: "Botão 12: destaque"
+          description: Quando o botão fica realçado.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: "Automático (ligado, aberto, alerta...)"
+                  value: auto
+                - label: Quando estiver em uso
+                  value: ativo
+                - label: Quando estiver em uso, na cor de alerta
+                  value: alerta
+                - label: Nunca
+                  value: nunca
         p4_b12_acao:
           name: "Botão 12: ação personalizada"
           default: []
@@ -1907,244 +2627,292 @@ variables:
       nome: !input p1_b1_nome
       area: !input p1_b1_area
       icone: !input p1_b1_icone
+      destaque: !input p1_b1_destaque
       acao: !input p1_b1_acao
     - entidade: !input p1_b2_entidade
       nome: !input p1_b2_nome
       area: !input p1_b2_area
       icone: !input p1_b2_icone
+      destaque: !input p1_b2_destaque
       acao: !input p1_b2_acao
     - entidade: !input p1_b3_entidade
       nome: !input p1_b3_nome
       area: !input p1_b3_area
       icone: !input p1_b3_icone
+      destaque: !input p1_b3_destaque
       acao: !input p1_b3_acao
     - entidade: !input p1_b4_entidade
       nome: !input p1_b4_nome
       area: !input p1_b4_area
       icone: !input p1_b4_icone
+      destaque: !input p1_b4_destaque
       acao: !input p1_b4_acao
     - entidade: !input p1_b5_entidade
       nome: !input p1_b5_nome
       area: !input p1_b5_area
       icone: !input p1_b5_icone
+      destaque: !input p1_b5_destaque
       acao: !input p1_b5_acao
     - entidade: !input p1_b6_entidade
       nome: !input p1_b6_nome
       area: !input p1_b6_area
       icone: !input p1_b6_icone
+      destaque: !input p1_b6_destaque
       acao: !input p1_b6_acao
     - entidade: !input p1_b7_entidade
       nome: !input p1_b7_nome
       area: !input p1_b7_area
       icone: !input p1_b7_icone
+      destaque: !input p1_b7_destaque
       acao: !input p1_b7_acao
     - entidade: !input p1_b8_entidade
       nome: !input p1_b8_nome
       area: !input p1_b8_area
       icone: !input p1_b8_icone
+      destaque: !input p1_b8_destaque
       acao: !input p1_b8_acao
     - entidade: !input p1_b9_entidade
       nome: !input p1_b9_nome
       area: !input p1_b9_area
       icone: !input p1_b9_icone
+      destaque: !input p1_b9_destaque
       acao: !input p1_b9_acao
     - entidade: !input p1_b10_entidade
       nome: !input p1_b10_nome
       area: !input p1_b10_area
       icone: !input p1_b10_icone
+      destaque: !input p1_b10_destaque
       acao: !input p1_b10_acao
     - entidade: !input p1_b11_entidade
       nome: !input p1_b11_nome
       area: !input p1_b11_area
       icone: !input p1_b11_icone
+      destaque: !input p1_b11_destaque
       acao: !input p1_b11_acao
     - entidade: !input p1_b12_entidade
       nome: !input p1_b12_nome
       area: !input p1_b12_area
       icone: !input p1_b12_icone
+      destaque: !input p1_b12_destaque
       acao: !input p1_b12_acao
   pagina_2:
     - entidade: !input p2_b1_entidade
       nome: !input p2_b1_nome
       area: !input p2_b1_area
       icone: !input p2_b1_icone
+      destaque: !input p2_b1_destaque
       acao: !input p2_b1_acao
     - entidade: !input p2_b2_entidade
       nome: !input p2_b2_nome
       area: !input p2_b2_area
       icone: !input p2_b2_icone
+      destaque: !input p2_b2_destaque
       acao: !input p2_b2_acao
     - entidade: !input p2_b3_entidade
       nome: !input p2_b3_nome
       area: !input p2_b3_area
       icone: !input p2_b3_icone
+      destaque: !input p2_b3_destaque
       acao: !input p2_b3_acao
     - entidade: !input p2_b4_entidade
       nome: !input p2_b4_nome
       area: !input p2_b4_area
       icone: !input p2_b4_icone
+      destaque: !input p2_b4_destaque
       acao: !input p2_b4_acao
     - entidade: !input p2_b5_entidade
       nome: !input p2_b5_nome
       area: !input p2_b5_area
       icone: !input p2_b5_icone
+      destaque: !input p2_b5_destaque
       acao: !input p2_b5_acao
     - entidade: !input p2_b6_entidade
       nome: !input p2_b6_nome
       area: !input p2_b6_area
       icone: !input p2_b6_icone
+      destaque: !input p2_b6_destaque
       acao: !input p2_b6_acao
     - entidade: !input p2_b7_entidade
       nome: !input p2_b7_nome
       area: !input p2_b7_area
       icone: !input p2_b7_icone
+      destaque: !input p2_b7_destaque
       acao: !input p2_b7_acao
     - entidade: !input p2_b8_entidade
       nome: !input p2_b8_nome
       area: !input p2_b8_area
       icone: !input p2_b8_icone
+      destaque: !input p2_b8_destaque
       acao: !input p2_b8_acao
     - entidade: !input p2_b9_entidade
       nome: !input p2_b9_nome
       area: !input p2_b9_area
       icone: !input p2_b9_icone
+      destaque: !input p2_b9_destaque
       acao: !input p2_b9_acao
     - entidade: !input p2_b10_entidade
       nome: !input p2_b10_nome
       area: !input p2_b10_area
       icone: !input p2_b10_icone
+      destaque: !input p2_b10_destaque
       acao: !input p2_b10_acao
     - entidade: !input p2_b11_entidade
       nome: !input p2_b11_nome
       area: !input p2_b11_area
       icone: !input p2_b11_icone
+      destaque: !input p2_b11_destaque
       acao: !input p2_b11_acao
     - entidade: !input p2_b12_entidade
       nome: !input p2_b12_nome
       area: !input p2_b12_area
       icone: !input p2_b12_icone
+      destaque: !input p2_b12_destaque
       acao: !input p2_b12_acao
   pagina_3:
     - entidade: !input p3_b1_entidade
       nome: !input p3_b1_nome
       area: !input p3_b1_area
       icone: !input p3_b1_icone
+      destaque: !input p3_b1_destaque
       acao: !input p3_b1_acao
     - entidade: !input p3_b2_entidade
       nome: !input p3_b2_nome
       area: !input p3_b2_area
       icone: !input p3_b2_icone
+      destaque: !input p3_b2_destaque
       acao: !input p3_b2_acao
     - entidade: !input p3_b3_entidade
       nome: !input p3_b3_nome
       area: !input p3_b3_area
       icone: !input p3_b3_icone
+      destaque: !input p3_b3_destaque
       acao: !input p3_b3_acao
     - entidade: !input p3_b4_entidade
       nome: !input p3_b4_nome
       area: !input p3_b4_area
       icone: !input p3_b4_icone
+      destaque: !input p3_b4_destaque
       acao: !input p3_b4_acao
     - entidade: !input p3_b5_entidade
       nome: !input p3_b5_nome
       area: !input p3_b5_area
       icone: !input p3_b5_icone
+      destaque: !input p3_b5_destaque
       acao: !input p3_b5_acao
     - entidade: !input p3_b6_entidade
       nome: !input p3_b6_nome
       area: !input p3_b6_area
       icone: !input p3_b6_icone
+      destaque: !input p3_b6_destaque
       acao: !input p3_b6_acao
     - entidade: !input p3_b7_entidade
       nome: !input p3_b7_nome
       area: !input p3_b7_area
       icone: !input p3_b7_icone
+      destaque: !input p3_b7_destaque
       acao: !input p3_b7_acao
     - entidade: !input p3_b8_entidade
       nome: !input p3_b8_nome
       area: !input p3_b8_area
       icone: !input p3_b8_icone
+      destaque: !input p3_b8_destaque
       acao: !input p3_b8_acao
     - entidade: !input p3_b9_entidade
       nome: !input p3_b9_nome
       area: !input p3_b9_area
       icone: !input p3_b9_icone
+      destaque: !input p3_b9_destaque
       acao: !input p3_b9_acao
     - entidade: !input p3_b10_entidade
       nome: !input p3_b10_nome
       area: !input p3_b10_area
       icone: !input p3_b10_icone
+      destaque: !input p3_b10_destaque
       acao: !input p3_b10_acao
     - entidade: !input p3_b11_entidade
       nome: !input p3_b11_nome
       area: !input p3_b11_area
       icone: !input p3_b11_icone
+      destaque: !input p3_b11_destaque
       acao: !input p3_b11_acao
     - entidade: !input p3_b12_entidade
       nome: !input p3_b12_nome
       area: !input p3_b12_area
       icone: !input p3_b12_icone
+      destaque: !input p3_b12_destaque
       acao: !input p3_b12_acao
   pagina_4:
     - entidade: !input p4_b1_entidade
       nome: !input p4_b1_nome
       area: !input p4_b1_area
       icone: !input p4_b1_icone
+      destaque: !input p4_b1_destaque
       acao: !input p4_b1_acao
     - entidade: !input p4_b2_entidade
       nome: !input p4_b2_nome
       area: !input p4_b2_area
       icone: !input p4_b2_icone
+      destaque: !input p4_b2_destaque
       acao: !input p4_b2_acao
     - entidade: !input p4_b3_entidade
       nome: !input p4_b3_nome
       area: !input p4_b3_area
       icone: !input p4_b3_icone
+      destaque: !input p4_b3_destaque
       acao: !input p4_b3_acao
     - entidade: !input p4_b4_entidade
       nome: !input p4_b4_nome
       area: !input p4_b4_area
       icone: !input p4_b4_icone
+      destaque: !input p4_b4_destaque
       acao: !input p4_b4_acao
     - entidade: !input p4_b5_entidade
       nome: !input p4_b5_nome
       area: !input p4_b5_area
       icone: !input p4_b5_icone
+      destaque: !input p4_b5_destaque
       acao: !input p4_b5_acao
     - entidade: !input p4_b6_entidade
       nome: !input p4_b6_nome
       area: !input p4_b6_area
       icone: !input p4_b6_icone
+      destaque: !input p4_b6_destaque
       acao: !input p4_b6_acao
     - entidade: !input p4_b7_entidade
       nome: !input p4_b7_nome
       area: !input p4_b7_area
       icone: !input p4_b7_icone
+      destaque: !input p4_b7_destaque
       acao: !input p4_b7_acao
     - entidade: !input p4_b8_entidade
       nome: !input p4_b8_nome
       area: !input p4_b8_area
       icone: !input p4_b8_icone
+      destaque: !input p4_b8_destaque
       acao: !input p4_b8_acao
     - entidade: !input p4_b9_entidade
       nome: !input p4_b9_nome
       area: !input p4_b9_area
       icone: !input p4_b9_icone
+      destaque: !input p4_b9_destaque
       acao: !input p4_b9_acao
     - entidade: !input p4_b10_entidade
       nome: !input p4_b10_nome
       area: !input p4_b10_area
       icone: !input p4_b10_icone
+      destaque: !input p4_b10_destaque
       acao: !input p4_b10_acao
     - entidade: !input p4_b11_entidade
       nome: !input p4_b11_nome
       area: !input p4_b11_area
       icone: !input p4_b11_icone
+      destaque: !input p4_b11_destaque
       acao: !input p4_b11_acao
     - entidade: !input p4_b12_entidade
       nome: !input p4_b12_nome
       area: !input p4_b12_area
       icone: !input p4_b12_icone
+      destaque: !input p4_b12_destaque
       acao: !input p4_b12_acao
   cards:
     - entidade: !input card_1_entidade
@@ -2214,6 +2982,7 @@ variables:
                 area=b.area or area_name(b.entidade) or '',
                 area_ha=area_name(b.entidade) or '',
                 icone=b.icone or '',
+                destaque=b.destaque or 'auto',
                 acao=(b.acao | count > 0) if b.acao else false,
                 atributos=dict(supported_color_modes=state_attr(b.entidade, 'supported_color_modes'), min_color_temp_kelvin=state_attr(b.entidade, 'min_color_temp_kelvin'), max_color_temp_kelvin=state_attr(b.entidade, 'max_color_temp_kelvin'), supported_features=state_attr(b.entidade, 'supported_features'), device_class=state_attr(b.entidade, 'device_class'), hvac_modes=state_attr(b.entidade, 'hvac_modes'), fan_modes=state_attr(b.entidade, 'fan_modes'), swing_modes=state_attr(b.entidade, 'swing_modes'), min_temp=state_attr(b.entidade, 'min_temp'), max_temp=state_attr(b.entidade, 'max_temp'), unit_of_measurement=state_attr(b.entidade, 'unit_of_measurement'), temperature_unit=state_attr(b.entidade, 'temperature_unit'), effect_list=state_attr(b.entidade, 'effect_list'), preset_modes=state_attr(b.entidade, 'preset_modes'), operation_list=state_attr(b.entidade, 'operation_list')))] -%}
         {%- else -%}

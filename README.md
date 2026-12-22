@@ -20,10 +20,10 @@ Resumo: no **Marketplace**, adicione `https://github.com/victorvcunha/guition-es
 
 As imagens são simulações das telas, feitas a partir do layout e das cores do painel. Os ícones e algumas medidas podem diferir um pouco do aparelho.
 
-- **Páginas de botões:** até 4 páginas de 4×3 (as vazias ficam fora da navegação), com pontinhos no rodapé mostrando a página aberta. Uma linha com menos botões se divide entre eles: um ocupa a linha toda, dois ficam com metade cada. Qualquer entidade e qualquer ícone MDI. Sem nome no blueprint, o botão usa o nome da entidade sem o nome da área, que já aparece embaixo ("Luz Principal da Suíte Principal" vira "Luz Principal").
+- **Páginas de botões:** até 4 páginas de 4×3 (as vazias ficam fora da navegação), com pontinhos no rodapé mostrando a página aberta. Uma linha com menos botões se divide entre eles: um ocupa a linha toda, dois ficam com metade cada. Qualquer entidade e qualquer ícone MDI. O **destaque** de cada botão é configurável como nos cards do Resumo (automático, em uso, em uso na cor de alerta, ou nunca). Sem nome no blueprint, o botão usa o nome da entidade sem o nome da área, que já aparece embaixo ("Luz Principal da Suíte Principal" vira "Luz Principal").
   - **Luzes:** arco de brilho, ícone, estado, nome e área. Nos detalhes, roda de cores (só nas luzes com cor), barra de brilho, 6 temperaturas de cor prontas e o botão de efeitos (nas luzes que têm).
   - **Mídia:** título e artista, controles, volume e a capa do álbum de fundo. O que o aparelho não suporta fica apagado.
-  - **Ar-condicionado:** temperatura, modos, ventilação e oscilação, em fileiras que ocupam a largura toda. Aceita vários aparelhos; nas Configurações Avançadas do blueprint dá para escolher os modos mostrados em cada um.
+  - **Ar-condicionado:** temperatura e modos na largura toda; Ventilação e Oscilação em dois cards com o modo atual, que abrem a lista de escolha. Aceita vários aparelhos; nas Configurações Avançadas do blueprint dá para escolher os modos mostrados em cada um.
   - **Persiana:** abrir, parar e fechar, barra de posição e posições prontas (0/25/50/75/100%).
   - **Ventilador:** ligar, oscilação, modo (lista com os modos do aparelho), barra de velocidade e velocidades prontas.
   - **Aspirador:** estado, bateria, iniciar/pausar, parar e voltar para a base.
