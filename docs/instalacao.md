@@ -90,7 +90,8 @@ Para gerar de novo sem mudar nada, use **Executar ações** na automação.
 
 1. O **Marketplace** avisa quando há uma versão nova da integração. Atualize e reinicie o Home Assistant.
 2. Depois de reiniciar, a integração atualiza o blueprint e a versão do pacote remoto nos arquivos dos painéis, e gera
-   os painéis de novo. Uma notificação avisa quando terminar.
+   os painéis de novo. Uma notificação avisa quando terminar. O nome do blueprint mostra a versão instalada, como
+   "Guition Essential (v2026.12.8)".
 3. No Device Builder, clique em **Install** > **Wirelessly** em cada painel.
 
 ## Painel de uma versão anterior
@@ -114,7 +115,7 @@ nele. A notificação avisa isso ao salvar a automação. Para passar para o for
    packages:
      base:
        url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.7  # versão do Guition Essential (a integração atualiza)
+       ref: v2026.12.8  # versão do Guition Essential (a integração atualiza)
        refresh: 1d
        files:
          - esphome/guition_essential.yaml

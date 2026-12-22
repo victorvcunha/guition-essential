@@ -14,6 +14,10 @@ PASTA = os.path.dirname(os.path.abspath(__file__))
 # O blueprint em português e em inglês (mesmos campos e valores; só os textos mudam)
 BLUEPRINTS = {"pt": os.path.join(PASTA, "blueprints", "guition_essential.yaml"),
               "en": os.path.join(PASTA, "blueprints", "guition_essential_en.yaml")}
+# Onde o blueprint fica no HA, dentro de blueprints/automation: o mesmo padrão do NSPanel Essential (pasta do autor,
+# como no import pelo GitHub). ANTIGO é o caminho até a 2026.12.7, que migrar_blueprint troca nas automações.
+CAMINHO_BLUEPRINT = "victorvcunha/guition_essential_blueprint.yaml"
+CAMINHO_ANTIGO = "guition_essential/guition_essential.yaml"
 # Comentário na linha do ref: dos arquivos de dispositivo que a integração mantém na versão dela
 MARCA_REF = "# versão do Guition Essential (a integração atualiza)"
 NOME_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$")
@@ -25,7 +29,7 @@ def idioma_blueprint(idioma_ha: str | None) -> str:
 
 
 def instalar_blueprint(destino: str, idioma_ha: str | None = None) -> bool:
-    """Copia o blueprint da integração, no idioma do HA, para blueprints/automation/guition_essential (sempre com o
+    """Copia o blueprint da integração, no idioma do HA, para blueprints/automation/victorvcunha (sempre com o
     mesmo nome, para as automações continuarem apontando para ele). Devolve True se mudou."""
     with open(BLUEPRINTS[idioma_blueprint(idioma_ha)], encoding="utf-8") as f:
         novo = f.read()
@@ -37,6 +41,31 @@ def instalar_blueprint(destino: str, idioma_ha: str | None = None) -> bool:
     with open(destino, "w", encoding="utf-8", newline="\n") as f:
         f.write(novo)
     return True
+
+
+def migrar_blueprint(pasta_config: str) -> bool:
+    """Passa as automações do caminho antigo do blueprint para o novo (no automations.yaml, onde o editor do HA as
+    grava) e apaga o arquivo antigo quando nada mais aponta para ele. Devolve True se o automations.yaml mudou."""
+    automacoes = os.path.join(pasta_config, "automations.yaml")
+    padrao = re.compile(r"(^[ \t]*path:[ \t]*[\"']?)" + re.escape(CAMINHO_ANTIGO) + r"([\"']?[ \t]*$)", re.M)
+    mudou = False
+    texto = ""
+    if os.path.isfile(automacoes):
+        with open(automacoes, encoding="utf-8") as f:
+            texto = f.read()
+        novo = padrao.sub(lambda m: m.group(1) + CAMINHO_BLUEPRINT + m.group(2), texto)
+        if novo != texto:
+            with open(automacoes, "w", encoding="utf-8", newline="\n") as f:
+                f.write(novo)
+            texto, mudou = novo, True
+    antigo = os.path.join(pasta_config, "blueprints", "automation", *CAMINHO_ANTIGO.split("/"))
+    if os.path.isfile(antigo) and CAMINHO_ANTIGO not in texto:
+        os.remove(antigo)
+        try:
+            os.rmdir(os.path.dirname(antigo))   # só se a pasta ficou vazia
+        except OSError:
+            pass
+    return mudou
 
 
 def texto_dispositivo(nome: str, amigavel: str, versao: str, ha_url: str | None) -> str:

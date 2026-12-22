@@ -89,7 +89,8 @@ To generate it again without changing anything, use **Run actions** in the autom
 
 1. The **Marketplace** tells you when there is a new version of the integration. Update it and restart Home Assistant.
 2. After the restart, the integration updates the blueprint and the remote package version in the panels' files, and
-   generates the panels again. A notification says when it is done.
+   generates the panels again. A notification says when it is done. The blueprint's name shows the installed version,
+   like "Guition Essential (v2026.12.8)".
 3. In the Device Builder, click **Install** > **Wirelessly** on each panel.
 
 ## Panel from an earlier version
@@ -113,7 +114,7 @@ integration doesn't touch it. The notification says so when you save the automat
    packages:
      base:
        url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.7  # versão do Guition Essential (a integração atualiza)
+       ref: v2026.12.8  # versão do Guition Essential (a integração atualiza)
        refresh: 1d
        files:
          - esphome/guition_essential.yaml

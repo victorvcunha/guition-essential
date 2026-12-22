@@ -527,7 +527,7 @@ PT_POSICOES = _pos + _pos[-2:0:-1]
 # Endereço do Home Assistant (vem do secrets.yaml do ESPHome, chave ha_url)
 HA_URL = "${ha_url}"
 # Versão do firmware (entidade "Version - Firmware" no HA)
-VERSAO = "2026.12.7"
+VERSAO = "2026.12.8"
 # Nomes das páginas na entidade "Current Page" do HA (dormindo, publica "screensaver", como no NSPanel)
 PAGINAS = {**{f"pagina_b{p + 1}": f"buttonpage{p + 1:02d}" for p in PAGS}, "pagina_info": "resumo",
            "pagina_detalhe": "luz", "pagina_media": "midia", "pagina_ar": "ar",

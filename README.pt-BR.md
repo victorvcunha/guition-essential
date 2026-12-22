@@ -97,7 +97,7 @@ Os valores de página de "Current Page" e "Wake-up page" são os mesmos nos dois
 - **Idiomas:** os textos da tela ficam em `textos.json` (`pt` e `en`, com as mesmas chaves); o gerador não tem texto visível escrito no código. Os textos do blueprint ficam lado a lado no `gerar_blueprint.py`. O CI também gera e compila um painel em inglês.
 - O gerador roda dentro do HA, como subprocesso da integração, então só usa a biblioteca padrão do Python. O que mexe em arquivos na integração fica em `arquivos.py`, sem nada do HA, para poder ser testado fora dele.
 - O que não depende das entidades vai para o pacote base: o gerador separa as duas partes (`SECOES_BASE`), e o pacote tem de sair igual para qualquer configuração.
-- **Versão:** `VERSAO` no gerador e `version` no `manifest.json` da integração, sempre iguais (o CI confere). Ao compilar, a interface confere se o pacote base é da mesma versão. Uma versão nova pede uma tag `vAAAA.MM.N` e uma release no GitHub: a tag é o `ref:` do pacote remoto, e o Marketplace oferece as releases como atualizações.
+- **Versão:** `VERSAO` no gerador e `version` no `manifest.json` da integração, sempre iguais (o CI confere). O nome do blueprint também a mostra ("Guition Essential (v2026.12.8)"), e a integração instala o blueprint em `blueprints/automation/victorvcunha/guition_essential_blueprint.yaml`, o mesmo padrão do NSPanel Essential. Ao compilar, a interface confere se o pacote base é da mesma versão. Uma versão nova pede uma tag `vAAAA.MM.N` e uma release no GitHub: a tag é o `ref:` do pacote remoto, e o Marketplace oferece as releases como atualizações.
 
 ## Detalhes técnicos
 

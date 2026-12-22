@@ -1,6 +1,6 @@
 """Guition Essential: gera o painel ESPHome (Guition ESP32-4848S040C_I) a partir do blueprint.
 
-- Instala e mantém atualizado o blueprint em blueprints/automation/guition_essential.
+- Instala e mantém atualizado o blueprint em blueprints/automation/victorvcunha/guition_essential_blueprint.yaml.
 - Oferece a ação guition_essential.gerar, que o blueprint chama ao salvar a automação: roda o gerador e grava a
   interface em /config/esphome/guition-essential/<dispositivo>.yaml e, na primeira vez, o arquivo do dispositivo.
 - Depois de uma atualização, troca o ref: do pacote base nos arquivos dos dispositivos e gera os painéis de novo.
@@ -136,9 +136,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def _sincronizar(hass: HomeAssistant) -> None:
     versao = await _versao(hass)
-    destino = hass.config.path("blueprints", "automation", DOMAIN, "guition_essential.yaml")
+    destino = hass.config.path("blueprints", "automation", *arquivos.CAMINHO_BLUEPRINT.split("/"))
     mudou_blueprint = await hass.async_add_executor_job(arquivos.instalar_blueprint, destino,
                                                          hass.config.language)
+    # Até a 2026.12.7 o blueprint ficava em guition_essential/: as automações passam para o caminho novo
+    mudou_blueprint = await hass.async_add_executor_job(arquivos.migrar_blueprint, hass.config.path()) or mudou_blueprint
     refs = await hass.async_add_executor_job(arquivos.atualizar_refs, hass.config.path("esphome"), versao)
 
     loja = Store(hass, 1, DOMAIN)
