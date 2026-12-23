@@ -18,7 +18,9 @@ In short: in the **Marketplace**, add `https://github.com/victorvcunha/guition-e
 | | | |
 | :-: | :-: | :-: |
 | <img src="docs/telas/botoes.png" width="240" alt="Button page"><br>Button page | <img src="docs/telas/resumo.png" width="240" alt="Summary"><br>Summary | <img src="docs/telas/previsao.png" width="240" alt="Weather forecast"><br>Weather forecast |
-| <img src="docs/telas/ar.png" width="240" alt="Air conditioning"><br>Air conditioning | <img src="docs/telas/ventilador.png" width="240" alt="Fan"><br>Fan | <img src="docs/telas/aspirador.png" width="240" alt="Vacuum"><br>Vacuum |
+| <img src="docs/telas/luz.png" width="240" alt="Light"><br>Light | <img src="docs/telas/midia.png" width="240" alt="Media player"><br>Media player | <img src="docs/telas/ar.png" width="240" alt="Air conditioning"><br>Air conditioning |
+| <img src="docs/telas/persiana.png" width="240" alt="Cover"><br>Cover | <img src="docs/telas/ventilador.png" width="240" alt="Fan"><br>Fan | <img src="docs/telas/aspirador.png" width="240" alt="Vacuum"><br>Vacuum |
+| <img src="docs/telas/aquecedor.png" width="240" alt="Water heater"><br>Water heater | <img src="docs/telas/interruptor.png" width="240" alt="Switch"><br>Switch | <img src="docs/telas/protetor.png" width="240" alt="Screensaver"><br>Screensaver |
 
 The images are simulations of the screens (in Portuguese), made from the panel's layout and colors. Icons and some measurements may differ slightly from the device.
 

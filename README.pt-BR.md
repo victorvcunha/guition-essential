@@ -18,7 +18,9 @@ Resumo: no **Marketplace**, adicione `https://github.com/victorvcunha/guition-es
 | | | |
 | :-: | :-: | :-: |
 | <img src="docs/telas/botoes.png" width="240" alt="Página de botões"><br>Página de botões | <img src="docs/telas/resumo.png" width="240" alt="Resumo"><br>Resumo | <img src="docs/telas/previsao.png" width="240" alt="Previsão do tempo"><br>Previsão do tempo |
-| <img src="docs/telas/ar.png" width="240" alt="Ar-condicionado"><br>Ar-condicionado | <img src="docs/telas/ventilador.png" width="240" alt="Ventilador"><br>Ventilador | <img src="docs/telas/aspirador.png" width="240" alt="Aspirador"><br>Aspirador |
+| <img src="docs/telas/luz.png" width="240" alt="Luz"><br>Luz | <img src="docs/telas/midia.png" width="240" alt="Reprodutor de mídia"><br>Reprodutor de mídia | <img src="docs/telas/ar.png" width="240" alt="Ar-condicionado"><br>Ar-condicionado |
+| <img src="docs/telas/persiana.png" width="240" alt="Persiana"><br>Persiana | <img src="docs/telas/ventilador.png" width="240" alt="Ventilador"><br>Ventilador | <img src="docs/telas/aspirador.png" width="240" alt="Aspirador"><br>Aspirador |
+| <img src="docs/telas/aquecedor.png" width="240" alt="Aquecedor de água"><br>Aquecedor de água | <img src="docs/telas/interruptor.png" width="240" alt="Interruptor"><br>Interruptor | <img src="docs/telas/protetor.png" width="240" alt="Protetor de tela"><br>Protetor de tela |
 
 As imagens são simulações das telas, feitas a partir do layout e das cores do painel. Os ícones e algumas medidas podem diferir um pouco do aparelho.
 
