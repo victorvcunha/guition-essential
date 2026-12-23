@@ -1,6 +1,6 @@
 # Gerado por gerar_blueprint.py: não edite à mão.
 blueprint:
-  name: Guition Essential (v2026.12.8)
+  name: Guition Essential (v2026.12.9)
   author: victorvcunha
   description: >-
     Formulário do painel Guition Essential (ESP32-4848S040C_I). Ao salvar a automação, o painel é gerado de novo para o

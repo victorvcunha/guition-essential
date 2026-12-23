@@ -91,7 +91,7 @@ Para gerar de novo sem mudar nada, use **Executar ações** na automação.
 1. O **Marketplace** avisa quando há uma versão nova da integração. Atualize e reinicie o Home Assistant.
 2. Depois de reiniciar, a integração atualiza o blueprint e a versão do pacote remoto nos arquivos dos painéis, e gera
    os painéis de novo. Uma notificação avisa quando terminar. O nome do blueprint mostra a versão instalada, como
-   "Guition Essential (v2026.12.8)".
+   "Guition Essential (v2026.12.9)".
 3. No Device Builder, clique em **Install** > **Wirelessly** em cada painel.
 
 ## Painel de uma versão anterior
@@ -115,7 +115,7 @@ nele. A notificação avisa isso ao salvar a automação. Para passar para o for
    packages:
      base:
        url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.8  # versão do Guition Essential (a integração atualiza)
+       ref: v2026.12.9  # versão do Guition Essential (a integração atualiza)
        refresh: 1d
        files:
          - esphome/guition_essential.yaml
@@ -129,6 +129,26 @@ Se você tinha instalado a versão 2026.12.1 pelo caminho manual, apague também
 do `configuration.yaml` e a pasta `/config/esphome/guition-essential/gerar_painel.py` (a integração não usa mais).
 
 ## Personalizar
+
+### Substitutions
+
+As opções do próprio dispositivo ficam em `substitutions:`, no começo do arquivo do painel. As seis são obrigatórias, e a
+integração já as preenche quando cria o arquivo.
+
+| Substitution | Para que serve | Valor criado pela integração | Ao mudar |
+|---|---|---|---|
+| `name` | Nome do dispositivo na rede e no ESPHome; também identifica o painel para o blueprint | O **Nome do dispositivo** do blueprint | Não mude só aqui: tem de ser igual ao do blueprint, senão as ações personalizadas e a previsão de 5 dias param |
+| `friendly_name` | Nome que aparece no Home Assistant | O **Nome no Home Assistant** do blueprint (sem ele, o `name`) | Pode mudar à vontade |
+| `api_key` | Chave da API e da instalação sem fio (OTA) | Uma chave nova, só deste painel | Evite: a próxima instalação tem de ser pelo cabo USB-C, e o Home Assistant pede a chave nova |
+| `wifi_ssid` | Nome da rede Wi-Fi | `!secret wifi_ssid` | Instale no painel antes de desligar a rede antiga |
+| `wifi_password` | Senha da rede Wi-Fi | `!secret wifi_password` | Igual ao `wifi_ssid` |
+| `ha_url` | Endereço do Home Assistant, para baixar as capas dos álbuns | O endereço do Home Assistant (se não o encontrar, `!secret ha_url`) | Use um endereço que o painel alcance, sem barra no fim, como `http://192.168.0.10:8123` |
+
+As mudanças só valem depois de **Install** no Device Builder. O idioma, as entidades, as cores e os tempos não ficam
+aqui: são campos do blueprint. As substitutions `ic_*` e `icm_*`, dentro dos pacotes, são os ícones da tela e não
+precisam ser definidas.
+
+### Outros ajustes
 
 O que você escrever no fim do arquivo do painel no Device Builder (abaixo de `packages:`) se junta aos pacotes e vale
 mais que eles: outro nível de log, um sensor a mais... A integração só mexe na linha do `ref:`.

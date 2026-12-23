@@ -90,7 +90,7 @@ To generate it again without changing anything, use **Run actions** in the autom
 1. The **Marketplace** tells you when there is a new version of the integration. Update it and restart Home Assistant.
 2. After the restart, the integration updates the blueprint and the remote package version in the panels' files, and
    generates the panels again. A notification says when it is done. The blueprint's name shows the installed version,
-   like "Guition Essential (v2026.12.8)".
+   like "Guition Essential (v2026.12.9)".
 3. In the Device Builder, click **Install** > **Wirelessly** on each panel.
 
 ## Panel from an earlier version
@@ -114,7 +114,7 @@ integration doesn't touch it. The notification says so when you save the automat
    packages:
      base:
        url: https://github.com/victorvcunha/guition-essential
-       ref: v2026.12.8  # versão do Guition Essential (a integração atualiza)
+       ref: v2026.12.9  # versão do Guition Essential (a integração atualiza)
        refresh: 1d
        files:
          - esphome/guition_essential.yaml
@@ -130,6 +130,26 @@ If you had installed version 2026.12.1 the manual way, also delete the `shell_co
 anymore).
 
 ## Customizing
+
+### Substitutions
+
+The device's own options are under `substitutions:`, at the top of the panel's file. All six are required, and the
+integration fills them in when it creates the file.
+
+| Substitution | What it is for | Value set by the integration | When changing it |
+|---|---|---|---|
+| `name` | Device name on the network and in ESPHome; also identifies the panel to the blueprint | The blueprint's **Device name** | Don't change it only here: it must match the blueprint, or custom actions and the 5-day forecast stop working |
+| `friendly_name` | Name shown in Home Assistant | The blueprint's **Name in Home Assistant** (without one, the `name`) | Change it freely |
+| `api_key` | Key for the API and for wireless installs (OTA) | A new key, used only by this panel | Avoid it: the next install has to be over the USB-C cable, and Home Assistant asks for the new key |
+| `wifi_ssid` | Wi-Fi network name | `!secret wifi_ssid` | Install it on the panel before turning the old network off |
+| `wifi_password` | Wi-Fi password | `!secret wifi_password` | Same as `wifi_ssid` |
+| `ha_url` | Home Assistant address, used to download album art | The Home Assistant address (if it can't be found, `!secret ha_url`) | Use an address the panel can reach, with no trailing slash, such as `http://192.168.0.10:8123` |
+
+Changes only take effect after **Install** in the Device Builder. The language, entities, colors and timeouts are not
+here: they are blueprint fields. The `ic_*` and `icm_*` substitutions, inside the packages, are the screen's icons and
+don't need to be set.
+
+### Other settings
 
 Whatever you write at the end of the panel's file in the Device Builder (below `packages:`) is merged with the packages
 and overrides them: another log level, an extra sensor... The integration only touches the `ref:` line.
